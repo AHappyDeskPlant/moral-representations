@@ -1,0 +1,26 @@
+name: moral-representations
+
+channels:
+  - conda-forge
+  - pytorch
+
+dependencies:
+  - python=3.11
+  - numpy=1.26.*
+  - scipy=1.13.*
+  - matplotlib=3.8.*
+  - pytorch=2.2.*
+  - pyyaml=6.*
+  - tqdm=4.*
+  - jupyterlab=4.*
+  - ipykernel=6.*
+  - pandas
+  - scikit-learn
+  - pip
+
+  - pip:
+      - transformers
+      - accelerate
+      - datasets
+      - huggingface_hub
+      - git+https://github.com/TransformerLensOrg/TransformerLens
