@@ -1,12 +1,11 @@
-# Research question
+# Research Log — 6 November 2026
 
-- Can we identify whether a model has moral representations within its weights?
-- Can we distinguish these from correlated concepts like negative sentiment or harm?
-- Can we apply steering to these representations to see how the model changes its behavious?
+**Goal:** Construct an initial morality-related activation direction.
 
-## Success criteria
+**Did:** Built 6 matched scenarios, extracted Qwen hidden-state activations (index 18), calculated difference-in-means and projected activations.
 
-- Minimum: We can extract activations from a model for contrasting scenarios
-- Good: We can identify candidate direction that separates morally permissible and/or impermissible examples
-- Excellent: We can show that these directions generalise and applying steering has a causal effect on the models judgements
+**Result:** Direction norm = 4.0574. All 3 acceptable scenarios scored above their matched unacceptable counterparts on the training data.
 
+**Caveat:** Only 6 training examples. In-sample scores cannot establish generalisation; lexical and semantic confounds remain.
+
+**Next:** Revisit linear algebra intuition, calculate a classification threshold and evaluate on new scenarios.
