@@ -21,3 +21,15 @@
 **Caveat:** Tiny datasets, potential linguistic confounds and numerical differences between hardware configurations. No causal evidence.
 
 **Next:** Reimplement notebook 04 from memory, including `extract_activations()`. Then investigate individual projection scores and the privacy-pair reversal.
+
+## Research Log — Monday 9 November 2026
+
+**Goal:** Strengthen the mathematical intuition behind our morality classifier and establish a rigorous, coherent research direction.
+
+**Did:** Reviewed norms, unit vectors, dot products, scalar projections and classification thresholds. Reconsidered the assumption that meaningful morality directions exist. Defined three research questions covering representation, human-to-AI generalisation and method sensitivity. Proposed comparing difference-in-means, L2-regularised logistic regression and potentially shrinkage LDA.
+
+**Result:** Established a clearer research framework: first investigate whether a reproducible morality-related linear signal exists, then test its generalisation to AI-specific behaviours, and finally evaluate how conclusions depend on the probing method and experimental controls.
+
+**Caveat:** No new experiments were conducted. Linear decodability does not establish a unique morality representation or causal influence on model behaviour. Dataset confounds and within-class variability remain important considerations.
+
+**Next:** Investigate established morality datasets (ETHICS, Moral Stories, MoralChoice), select an appropriate benchmark and begin implementing the larger-scale activation extraction and probing pipeline in Python.
