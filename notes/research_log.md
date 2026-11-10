@@ -33,3 +33,15 @@
 **Caveat:** No new experiments were conducted. Linear decodability does not establish a unique morality representation or causal influence on model behaviour. Dataset confounds and within-class variability remain important considerations.
 
 **Next:** Investigate established morality datasets (ETHICS, Moral Stories, MoralChoice), select an appropriate benchmark and begin implementing the larger-scale activation extraction and probing pipeline in Python.
+
+## Research Log — Tuesday 10 November 2026
+
+**Goal:** Select an appropriate human morality dataset and begin establishing a rigorous, leakage-resistant evaluation pipeline.
+
+**Did:** Investigated Moral Stories and ETHICS Commonsense Morality. Identified construct-validity concerns with Moral Stories and provisionally selected ETHICS. Loaded and inspected ETHICS, analysed class balance and scenario length, and checked for exact duplicates and cross-split label inconsistencies.
+
+**Result:** ETHICS contains 13,910 training examples, with a reasonably balanced label distribution. Found 1,158 exact overlaps between training and standard-test examples, all consistently labelled, but no exact overlaps between training and hard-test examples. Identified scenario length as a potential confound.
+
+**Caveat:** ETHICS remains a provisional choice. Exact-overlap checks do not detect semantically similar examples, and dataset labels do not necessarily capture a universal notion of moral acceptability. The standard-test overlap requires careful handling before evaluation.
+
+**Next:** Finalise a leakage-resistant train/validation/test protocol, decide whether to initially use short scenarios only, construct consistent prompts and begin extracting activations for DIM and logistic-regression experiments.
