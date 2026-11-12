@@ -1,0 +1,15 @@
+{
+  "dataset": "ETHICS Commonsense Morality",
+  "source_partition": "train",
+  "subset": "is_short == True",
+  "n_examples": 6661,
+  "n_groups": 6283,
+  "similarity_method": "TF-IDF character n-grams (3, 5), cosine",
+  "similarity_threshold": 0.85,
+  "grouping": "Undirected connected components of radius-neighbour graph",
+  "splitting": "GroupShuffleSplit",
+  "validation_fraction_of_groups": 0.2,
+  "seed": 42,
+  "n_train": 5320,
+  "n_validation": 1341
+}
