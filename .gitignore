@@ -218,3 +218,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Mercial Fellowship — generated experiment outputs
+results/activations/
+
+# Temporary debugging scripts
+scripts/test.py
