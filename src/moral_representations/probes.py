@@ -1,7 +1,21 @@
 import torch
+
 from torch.linalg import vector_norm
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+
 
 def difference_in_mean(X, y):
+    """
+    Compute the difference-in-means direction for binary classification.
+    Args:
+        X (torch.Tensor): Input features of shape (n_samples, n_features).
+        y (torch.Tensor): Binary labels of shape (n_samples,).
+
+    Returns:
+        torch.Tensor: The difference-in-means direction.
+    """
     # Create mask for each class
     acceptable_mask = y == 0
     unacceptable_mask = y == 1
@@ -31,3 +45,22 @@ def difference_in_mean(X, y):
     unit_direction = direction / norm
 
     return unit_direction
+
+def fit_logistic_probe(X, y, C=1.0):
+    """
+    Fit a logistic regression probe to the data.
+    Args:
+        X (torch.Tensor): Input features of shape (n_samples, n_features).
+        y (torch.Tensor): Binary labels of shape (n_samples,).
+        C (float): Inverse of regularization strength; must be a positive float.
+        
+        Returns:
+            fitted scikit-learn Pipeline which contains the scalar, coefficients and
+            intercept.
+    """
+    pipe = Pipeline([("scaler", StandardScaler()), ("logistic", LogisticRegression(C=C, max_iter=1000))])
+    pipe.fit(X, y)
+    return pipe
+
+    
+
