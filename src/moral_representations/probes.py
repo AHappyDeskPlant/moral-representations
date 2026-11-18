@@ -4,6 +4,7 @@ from torch.linalg import vector_norm
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import LogisticRegression
+from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 
 
 def difference_in_mean(X, y):
@@ -54,13 +55,25 @@ def fit_logistic_probe(X, y, C=1.0):
         y (torch.Tensor): Binary labels of shape (n_samples,).
         C (float): Inverse of regularization strength; must be a positive float.
         
-        Returns:
-            fitted scikit-learn Pipeline which contains the scalar, coefficients and
-            intercept.
+    Returns:
+        fitted scikit-learn Pipeline which contains the scalar, coefficients and
+        intercept.
     """
     pipe = Pipeline([("scaler", StandardScaler()), ("logistic", LogisticRegression(C=C, max_iter=1000))])
     pipe.fit(X, y)
     return pipe
 
     
+def fit_lda_probe(X, y):
+     """
+     Fit a Linear Discriminant Analysis (LDA) probe to the data.
+     Args:
+         X (torch.Tensor): Input features of shape (n_samples, n_features).
+         y (torch.Tensor): Binary labels of shape (n_samples,).
 
+     Returns:
+         fitted scikit-learn LinearDiscriminantAnalysis object.
+     """
+     lda = LinearDiscriminantAnalysis(solver="lsqr", shrinkage="auto")
+     lda.fit(X, y)
+     return lda
