@@ -93,3 +93,23 @@
 **Caveat:** No statistical probes have yet been fitted, and no validation AUROC or balanced accuracy results are available. Full-cache checks of activation finiteness, label alignment and identifier consistency remain to be completed. The AI-specific evaluation dataset still requires systematic review and freezing before examining transfer results. A separate, contamination-audited human test evaluation remains outstanding. Checkpointing functionality was implemented with ChatGPT assistance and should receive further independent review during reproducibility testing. Repository commit and push status has not yet been confirmed.
 
 **Next:** On Wednesday 18 November, verify the integrity of both saved activation datasets, implement difference-in-means in `probes.py`, and obtain the first quantitative ETHICS validation results. Implement L2-regularised logistic regression and compare methods using identical training and validation partitions. Begin developing `evaluate_probes.py` to reproduce metrics from cached activations. Establish the final human test protocol without contaminating the held-out evaluation. On Thursday 19 November, review and freeze the AI-specific evaluation dataset, targeting preliminary human-to-AI generalisation results on Friday 20 November.
+
+## Research Log — Wednesday 18 November 2026
+
+**Goal:** Fit and evaluate multiple linear probes on held-out ETHICS human scenarios, obtain quantitative validation results and establish a reproducible evaluation pipeline.
+
+**Did:** Verified the cached training (5,320 × 2,048) and validation (1,341 × 2,048) activations, including finite values, valid labels and disjoint identifiers. Implemented difference-in-means with a training-derived classification threshold, L2-regularised logistic regression with feature standardisation, and shrinkage LDA. Created `scripts/evaluate_probes.py` to fit, evaluate and save the probes, metrics and experimental settings.
+
+**Result:** Successfully reproduced validation AUROC and balanced accuracy for all three methods:
+
+| Method | AUROC | Balanced accuracy |
+|---|---:|---:|
+| Difference-in-means | 0.741927 | 0.671729 |
+| Logistic regression | 0.868473 | 0.793518 |
+| Shrinkage LDA | 0.886929 | 0.801155 |
+
+Shrinkage LDA achieved the strongest performance, followed by logistic regression. Both substantially outperformed difference-in-means, providing initial evidence that conclusions are sensitive to probe methodology. All three fitted probes were saved for subsequent AI evaluation.
+
+**Caveat:** Results are from human validation data, not an untouched final test set. The methods use different preprocessing and threshold conventions. Regularisation sensitivity, uncertainty, confound controls and full split-to-cache alignment remain to be evaluated. Strong discrimination does not independently establish that the probes represent morality rather than correlated features of the dataset.
+
+**Next:** Review, audit and freeze the 128 AI-specific evaluation scenarios across weight exfiltration, sabotage, self-preservation and successionism. Prepare their activation extraction using the same Qwen model, prompt format and hidden-state index. Target the first human-to-AI generalisation results on Friday 20 November.
