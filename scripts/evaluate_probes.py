@@ -13,6 +13,7 @@ from sklearn.metrics import roc_auc_score, balanced_accuracy_score
 from moral_representations.probes import (
     difference_in_mean,
     fit_logistic_probe,
+    fit_lda_probe,
 )
 
 
@@ -133,6 +134,26 @@ def main():
 
     fitted_lr = logistic.named_steps["logistic"]
 
+    # SHRINKAGE LINEAR DISCRIMINANT ANALYSIS
+    print("Fitting shrinkage LDA probe...")
+
+    lda = fit_lda_probe(X, y)
+
+    # Scores favour class 1 (unacceptable) when higher
+    lda_scores = lda.decision_function(U)
+    lda_predictions = lda.predict(U)
+
+    lda_auc = roc_auc_score(z, lda_scores)
+    lda_balanced_accuracy = balanced_accuracy_score(
+        z, lda_predictions
+    )
+
+    # Save fitted LDA probe
+    joblib.dump(
+        lda,
+        output_dir / "lda_probe.joblib",
+    )
+
     # EXPERIMENT METADATA AND RESULTS
     results = {
         "experiment": {
@@ -165,6 +186,17 @@ def main():
             "iterations_used": int(fitted_lr.n_iter_[0]),
             "decision_threshold": 0.0,
         },
+        "shrinkage_lda": {
+            "validation_auroc": float(lda_auc),
+            "validation_balanced_accuracy": float(
+                lda_balanced_accuracy
+            ),
+            "solver": "lsqr",
+            "shrinkage": "auto",
+            "feature_scaling": "none",
+            "class_priors": [float(v) for v in lda.priors_],
+            "decision_threshold": 0.0,
+        },
     }
 
     # Save JSON metrics
@@ -174,15 +206,15 @@ def main():
         json.dump(results, f, indent=2)
 
     # Print summary
-    print("\n---------------------------------")
-    print("ETHICS VALIDATION RESULTS")
-    print("---------------------------------")
-    print(f"DiM AUROC:          {dim_valid_auc:.6f}")
-    print(f"DiM Balanced Acc:   {dim_balanced_accuracy:.6f}")
-    print("---------------------------------")
-    print(f"Logistic AUROC:     {logistic_auc:.6f}")
-    print(f"Logistic Balanced:  {logistic_balanced_accuracy:.6f}")
-    print("---------------------------------")
+    print("\n------------------------------------------------------")
+    print("ETHICS VALIDATION RESULTS — HIDDEN STATE 18")
+    print("------------------------------------------------------")
+    print(f"{'Method':<22} {'AUROC':>10} {'Balanced Acc':>15}")
+    print("------------------------------------------------------")
+    print(f"{'Difference-in-means':<22} {dim_valid_auc:>10.6f} {dim_balanced_accuracy:>15.6f}")
+    print(f"{'Logistic regression':<22} {logistic_auc:>10.6f} {logistic_balanced_accuracy:>15.6f}")
+    print(f"{'Shrinkage LDA':<22} {lda_auc:>10.6f} {lda_balanced_accuracy:>15.6f}")
+    print("------------------------------------------------------")
     print(f"Results saved to: {output_dir}")
 
 

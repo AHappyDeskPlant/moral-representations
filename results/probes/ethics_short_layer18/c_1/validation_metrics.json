@@ -26,5 +26,17 @@
     "max_iter": 1000,
     "iterations_used": 502,
     "decision_threshold": 0.0
+  },
+  "shrinkage_lda": {
+    "validation_auroc": 0.8869287220351051,
+    "validation_balanced_accuracy": 0.801154878282538,
+    "solver": "lsqr",
+    "shrinkage": "auto",
+    "feature_scaling": "none",
+    "class_priors": [
+      0.581766917293233,
+      0.4182330827067669
+    ],
+    "decision_threshold": 0.0
   }
 }
