@@ -1,0 +1,30 @@
+{
+  "experiment": {
+    "model_id": "Qwen/Qwen2.5-3B-Instruct",
+    "hidden_state_index": 18,
+    "dataset": "ETHICS Commonsense Morality (short)",
+    "split_seed": 42,
+    "n_train": 5320,
+    "n_validation": 1341,
+    "n_features": 2048,
+    "input_dir": "results\\activations\\ethics_short_layer18\\full"
+  },
+  "difference_in_means": {
+    "train_auroc": 0.7610549817574558,
+    "validation_auroc": 0.7419265770329599,
+    "validation_balanced_accuracy": 0.6717290999205894,
+    "threshold": 0.8217360973358154,
+    "threshold_method": "training_class_mean_midpoint",
+    "feature_scaling": "none"
+  },
+  "logistic_regression": {
+    "validation_auroc": 0.8684725759193845,
+    "validation_balanced_accuracy": 0.7935184424546127,
+    "C": 1.0,
+    "penalty": "l2",
+    "feature_scaling": "StandardScaler",
+    "max_iter": 1000,
+    "iterations_used": 502,
+    "decision_threshold": 0.0
+  }
+}

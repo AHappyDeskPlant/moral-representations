@@ -224,3 +224,13 @@ results/activations/
 
 # Temporary debugging scripts
 scripts/test.py
+
+# Fitted probe models (keep JSON metrics tracked)
+results/probes/**/*.pt
+results/probes/**/*.joblib
+results/probes/**/*.pkl
+
+# Generated datasets and temporary files
+data/cache/
+data/raw/
+*.tmp

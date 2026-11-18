@@ -1,4 +1,4 @@
-"""Extract ETHICS activations. Try --limit 5 before the full run."""
+"""Extract ETHICS activations."""
 
 import argparse
 import json
