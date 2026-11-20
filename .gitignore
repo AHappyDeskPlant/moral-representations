@@ -224,6 +224,7 @@ results/activations/
 
 # Temporary debugging scripts
 scripts/test.py
+notebooks/test.ipynb
 
 # Fitted probe models (keep JSON metrics tracked)
 results/probes/**/*.pt
