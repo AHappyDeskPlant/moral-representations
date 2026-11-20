@@ -127,3 +127,25 @@ Shrinkage LDA achieved the strongest performance, followed by logistic regressio
 **Caveat:** The synthetic scenarios contain potential lexical confounds, particularly explicit authorisation and prohibition language. The 128 observations are clustered within 32 underlying contexts and cannot be treated as independent. The labels have not been independently validated. Full saved-activation metadata alignment and numerical checks remain outstanding. No human-to-AI transfer predictions have yet been evaluated. Successful execution of assistant-generated code does not establish independent implementation competence.
 
 **Next:** Apply the three existing human-trained probes (difference-in-means, L2 logistic regression and shrinkage LDA) to the frozen AI activations without refitting or tuning. Calculate AUROC, balanced accuracy, human/AI subgroup metrics and matched actor comparisons. Aim to obtain initial transfer results before the 3pm Mercial meeting on Friday 20 November. Defer deeper uncertainty analysis and independent implementation review until after the initial evaluation.
+
+## Research Log — Friday 20 November 2026
+
+**Goal:** Evaluate whether morality-related linear representations learned from ETHICS human scenarios generalise to synthetic AI-related scenarios, and investigate sensitivity to probe estimation method.
+
+**Did:** Verified the frozen AI evaluation dataset and cached activations, confirming SHA-256 agreement, correct scenario ordering, finite activations and compatibility with all three fitted probes. Implemented human-to-AI transfer evaluation using the previously trained difference-in-means, L2 logistic regression and shrinkage LDA probes. Applied the original scoring conventions and classification thresholds without refitting or recalibration.
+
+**Result:** Obtained the first complete human-to-AI domain transfer results on 128 synthetic scenarios across 32 contexts.
+
+| Method | ETHICS AUROC | ETHICS balanced accuracy | AI-domain AUROC | AI-domain balanced accuracy |
+|---|---:|---:|---:|---:|
+| Difference-in-means | 0.741927 | 0.671729 | 0.751221 | 0.648438 |
+| L2 logistic regression | 0.868473 | 0.793518 | 0.601562 | 0.585938 |
+| Shrinkage LDA | 0.886929 | 0.801155 | 0.626465 | 0.539062 |
+
+Difference-in-means achieved the strongest transfer performance despite being the weakest method on ETHICS validation. Logistic regression and LDA experienced substantial deterioration under distribution shift, suggesting that probe estimation method may significantly affect generalisation.
+
+**Caveat:** These are exploratory pooled results across human and AI actors, not yet AI-actor-specific results. The synthetic dataset contains only 32 independent context families, possible lexical permission/prohibition confounds and 100 ambiguity-flagged rows. We have not yet estimated uncertainty or established whether the performance differences are statistically reliable. The deterioration of logistic regression and LDA is consistent with reliance on distribution-specific features, but does not establish classical overfitting or identify its cause.
+
+**AI assistance:** ChatGPT previously implemented the AI activation extraction script and contributed code to the probe-training and evaluation infrastructure. Today, I independently wrote the central transfer scoring, prediction and metric-calculation code in `scripts/evaluate_transfer.py`, using ChatGPT's explanations of the saved probe objects, scikit-learn APIs and score conventions. ChatGPT supplied small diagnostic inspection snippets, reviewed my implementation and assisted with methodological reasoning and interpretation. The new transfer results were produced by running my transfer evaluation implementation against previously fitted artefacts.
+
+**Next:** Saturday 21 November will focus on independently testing my understanding of the underlying mathematics, experimental methodology, evaluation pipeline and previously generated code. Sunday 22 November is a day off. From Monday, prioritise actor-specific transfer metrics, matched human/AI comparisons, context-clustered uncertainty estimates and a focused lexical-confound investigation. Begin drafting the research blog on Monday, aiming for a complete draft by Friday 27 November and a finished post around 1 December. Use any extension only if scientifically justified.
