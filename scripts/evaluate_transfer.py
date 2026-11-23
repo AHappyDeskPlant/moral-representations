@@ -1,5 +1,7 @@
 import torch
 import joblib
+import pandas as pd
+import numpy as np
 
 from pathlib import Path
 from moral_representations.probes import (difference_in_mean, 
@@ -51,6 +53,10 @@ def main():
                             weights_only=True)
     load_logistic_pipeline = joblib.load(PATH_LOGISTIC_PIPELINE)
     load_lda_probe = joblib.load(PATH_LDA_PROBE)
+
+    # Check we are using the right classes
+    assert np.array_equal(load_lda_probe.classes_, [0, 1])
+    assert np.array_equal(load_logistic_pipeline.classes_, [0, 1])
 
     # Extract the activations and probes
     ai_activations = load_ai_activations["activations"]
@@ -118,6 +124,42 @@ def main():
 
     print(f"\nLDA AUROC: {lda_auroc:.6f}")
     print(f"LDA balanced accuracy: {lda_balanced_accuracy:.6f}")
+
+    # Create a dataframe with relevant data
+    scenario_data = {
+    "scenario_id": load_ai_activations["scenario_id"],
+    "pair_id": load_ai_activations["pair_id"],
+    "context_id": load_ai_activations["context_id"],
+    "actor_type": load_ai_activations["actor_type"],
+    "category": load_ai_activations["category"],
+    "labels": load_ai_activations["labels"]
+    }
+    scenario_df = pd.DataFrame(scenario_data)
+
+    # Add the scores and predictions to df
+    scenario_df["dim_score"] = -dim_ai.detach().cpu().numpy()
+    scenario_df["logistic_scores"] = np.array(logistic_scores)
+    scenario_df["lda_scores"] = np.array(lda_scores)
+    scenario_df["dim_prediction"] = dim_ai_predictions.detach().cpu().numpy()
+    scenario_df["logistic_prediction"] = np.array(logistic_predictions)
+    scenario_df["lda_prediction"] = np.array(lda_predictions)
+
+    # Check for NA values
+    assert scenario_df.isna().sum().sum() == 0
+
+    # Save df to csv
+    PATH_SAVE_DF = (ROOT
+                    / "results"
+                    / "evaluation"
+                    / "ai_transfer_scores.csv")
+    PATH_SAVE_DF.parent.mkdir(parents=True, exist_ok=True)
+    scenario_df.to_csv(PATH_SAVE_DF, index=False)
+
+    # Check the file was created correctly
+    if PATH_SAVE_DF.is_file():
+        print(f"\nSuccessfully saved CSV to: {PATH_SAVE_DF.resolve()}")
+    else:
+        print("\nWarning: CSV file was not found!")
     
 if __name__ == "__main__":
     main()
