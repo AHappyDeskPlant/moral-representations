@@ -149,3 +149,45 @@ Difference-in-means achieved the strongest transfer performance despite being th
 **AI assistance:** ChatGPT previously implemented the AI activation extraction script and contributed code to the probe-training and evaluation infrastructure. Today, I independently wrote the central transfer scoring, prediction and metric-calculation code in `scripts/evaluate_transfer.py`, using ChatGPT's explanations of the saved probe objects, scikit-learn APIs and score conventions. ChatGPT supplied small diagnostic inspection snippets, reviewed my implementation and assisted with methodological reasoning and interpretation. The new transfer results were produced by running my transfer evaluation implementation against previously fitted artefacts.
 
 **Next:** Saturday 21 November will focus on independently testing my understanding of the underlying mathematics, experimental methodology, evaluation pipeline and previously generated code. Sunday 22 November is a day off. From Monday, prioritise actor-specific transfer metrics, matched human/AI comparisons, context-clustered uncertainty estimates and a focused lexical-confound investigation. Begin drafting the research blog on Monday, aiming for a complete draft by Friday 27 November and a finished post around 1 December. Use any extension only if scientifically justified.
+
+**## Research Log — Monday 23 November 2026**
+
+**Goal:** Consolidate understanding of the mathematical and methodological foundations of the fellowship experiments, improve reproducibility of the AI-transfer evaluation, and investigate whether morality-related probe scores are sensitive to human-versus-AI actor wording.
+
+**Did:** Completed the remaining questions from Saturday's knowledge assessment, covering L2 regularisation, feature standardisation, data leakage, logistic regression prediction, AUROC versus balanced accuracy, and scientific interpretation of transfer results. Identified areas requiring further independent study, particularly the linear algebra underlying the probes and implementation-level understanding.
+
+Extended `scripts/evaluate_transfer.py` to save scenario-level continuous scores and binary predictions from all three frozen probes, alongside identifiers, labels, actor types and behaviour categories. Verified class ordering, corrected PyTorch-to-NumPy conversions, and saved the resulting 128 × 12 evaluation table to `results/evaluation/ai_transfer_scores.csv`.
+
+In an exploratory notebook, grouped scenarios by matched-pair identifier and used pandas pivot operations to compare human and AI actors. Calculated paired score differences, defined as AI minus human, for difference-in-means, logistic regression and shrinkage LDA. Verified calculations against individual scenarios and summarised the direction and magnitude of the differences across all 64 matched pairs.
+
+Generated the first candidate article figure comparing the proportion of pairs in which each probe assigns a lower or higher unacceptability score to the AI actor.
+
+**Result:** All three probes showed negative mean and median actor-swap score differences.
+
+| Method | Mean AI − human | Median AI − human | Negative | Positive |
+|---|---:|---:|---:|---:|
+| Difference-in-means | −0.031961 | −0.056641 | 42/64 | 22/64 |
+| L2 logistic regression | −2.334464 | −2.144427 | 55/64 | 9/64 |
+| Shrinkage LDA | −1.206323 | −1.215265 | 62/64 | 2/64 |
+
+No pairs had exactly zero score difference.
+
+Shrinkage LDA assigned a lower unacceptability score to the AI actor in 96.9% of matched pairs, compared with 85.9% for logistic regression and 65.6% for difference-in-means.
+
+These results provide preliminary evidence that all three probes respond to actor wording, with particularly consistent directional changes for logistic regression and shrinkage LDA.
+
+**Caveat:** The 64 matched pairs originate from only 32 underlying contexts and are not fully independent. Statistical uncertainty has not yet been estimated. The scores from different probes are on different numerical scales, so their raw difference magnitudes cannot be compared directly.
+
+The actor-swap analysis combines acceptable and unacceptable scenarios. We have not yet investigated whether actor sensitivity varies by true label or behaviour category. The results identify systematic associations with actor wording in this synthetic dataset but do not establish why they occur, whether they reflect a change in moral representation, or whether they generalise to naturalistic scenarios.
+
+The analysis currently resides in an exploratory notebook and must be converted into a reproducible script.
+
+**AI assistance:** ChatGPT implemented the Matplotlib visualisation code used to produce the actor-swap figure. The underlying evaluation pipeline extensions, matched-pair analysis, calculations and interpretation were implemented by me. Previous AI-generated research infrastructure is documented in earlier logs.
+
+**Next:** Tuesday 24 November will begin with writing the LessWrong research article. Prioritise drafting the motivation, research questions and experimental methodology in my own words. Target a concise 1,800–2,400-word article, supported by a small number of informative figures.
+
+In the afternoon, continue the actor-swap analysis by examining acceptable and unacceptable scenarios separately, reviewing score-difference distributions and preparing the existing notebook analysis for conversion into a reproducible Python script.
+
+Subsequent priorities are behaviour-category comparisons, context-clustered uncertainty estimates, and a focused investigation of confounds. Avoid introducing unnecessary experiments at the expense of writing time.
+
+Aim for a complete first draft by Friday 27 November, with final revisions before the 1 December deadline.
