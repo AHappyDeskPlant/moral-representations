@@ -31,3 +31,28 @@ We selected Qwen2.5-3B-Instruct for this experiment because its weights are publ
 The model consists of 36 transformer decoder layers, from which we selected hidden-state index 18, corresponding to the midpoint of the model. This was a pragmatic choice rather than an empirically motivated one, and we did not investigate alternative layers.
 
 During tokenisation, sequences were padded on the right and activations were extracted from the final non-padding token. This position was chosen because, under causal attention, the token can attend to all preceding tokens in the input sequence. This procedure produces a 2,048-dimensional activation vector for each scenario, which we subsequently use to train and evaluate our linear probes. The parameters of the language model remain unchanged throughout the experiment.
+
+### Human moral scenarios
+
+We initially considered Moral Stories as our training dataset. However, upon inspection, we found that the moral acceptability of some scenarios was sufficiently subjective to raise concerns about its suitability for our experiment. We instead selected the Commonsense Morality subset of ETHICS, which contains short and long-form scenarios labelled as morally acceptable or unacceptable.
+
+We restricted our experiment to short scenarios to reduce contextual complexity and make individual examples easier to interpret. A guiding concern throughout our dataset selection was that a probe might exploit features of the data unrelated to moral acceptability.
+
+When constructing our training and validation sets, we sought to minimise leakage through lexically similar scenarios. We represented the scenarios using character-level TF-IDF and calculated their pairwise cosine similarities. Examples exceeding a similarity threshold of 0.85 were grouped into connected components, with each group assigned entirely to either the training or validation set.
+
+| Dataset property | Value |
+| --- | --- |
+| Dataset | ETHICS Commonsense Morality |
+| Selected subset | Short scenarios from the original training set |
+| Total examples | 6,661 |
+| Training examples | 5,320 |
+| Validation examples | 1,341 |
+| Acceptable examples | 3,872 |
+| Unacceptable examples | 2,789 |
+| TF-IDF character n-grams | 3–5 |
+| Cosine similarity threshold | 0.85 |
+| Connected groups | 6,283 |
+| Groups shared across partitions | 0 |
+| Random seed | 42 |
+
+This procedure reduces the risk of evaluating probes on near-duplicates of their training examples. However, it does not eliminate all possible forms of data leakage, nor does it establish that the probes rely exclusively on information relating to moral acceptability.
