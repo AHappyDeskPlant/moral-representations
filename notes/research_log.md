@@ -191,3 +191,27 @@ In the afternoon, continue the actor-swap analysis by examining acceptable and u
 Subsequent priorities are behaviour-category comparisons, context-clustered uncertainty estimates, and a focused investigation of confounds. Avoid introducing unnecessary experiments at the expense of writing time.
 
 Aim for a complete first draft by Friday 27 November, with final revisions before the 1 December deadline.
+
+## Research Log — Tuesday 24 November 2026
+
+**Goal:** Begin drafting the research article and investigate differences between matched human and AI scenarios conditional on moral acceptability.
+
+**Did:** Established the central research narrative and agreed on three research questions. Drafted the introduction, model and activation extraction methodology, human dataset methodology and synthetic transfer dataset methodology.
+
+Reconstructed yesterday's matched actor comparison on Apple Silicon using the saved experimental results. Extended the analysis by calculating descriptive statistics and directional counts conditional on moral acceptability. Produced a figure showing the distributions of paired score differences.
+
+**Result:** Reproduced yesterday's pooled mean score differences to six decimal places. All three probes exhibited negative mean and median differences across both moral-acceptability classes.
+
+| Probe | Acceptable mean | Unacceptable mean | Acceptable negative | Unacceptable negative |
+| --- | --- | --- | --- | --- |
+| DIM | -0.0420 | -0.0219 | 23/32 | 19/32 |
+| Logistic regression | -2.2501 | -2.4189 | 26/32 | 29/32 |
+| Shrinkage LDA | -1.2262 | -1.1864 | 30/32 | 32/32 |
+
+Shrinkage LDA exhibited the most consistent negative score differences across both classes, followed by logistic regression and DIM.
+
+**Caveat:** These findings are descriptive and limited to 32 distinct scenario contexts. Raw score magnitudes are not directly comparable across probes. The results do not establish that the model considers AI behaviour more morally acceptable. Textual matching and statistical uncertainty remain to be investigated.
+
+**AI assistance:** ChatGPT assisted with structuring and editing researcher-written sections of the article, refining scientific claims and discussing methodological limitations. ChatGPT also provided programming guidance and generated the visualisation code.
+
+**Next:** Continue drafting the methodology and results sections. Verify the textual matching of scenarios and evaluate AUROC and balanced accuracy separately for human and AI actors. Investigate statistical uncertainty before consolidating the analysis into reproducible scripts.
