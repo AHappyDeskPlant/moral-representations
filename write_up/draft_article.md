@@ -56,3 +56,26 @@ When constructing our training and validation sets, we sought to minimise leakag
 | Random seed | 42 |
 
 This procedure reduces the risk of evaluating probes on near-duplicates of their training examples. However, it does not eliminate all possible forms of data leakage, nor does it establish that the probes rely exclusively on information relating to moral acceptability.
+
+### Synthetic transfer dataset
+
+To investigate generalisation beyond human moral scenarios, we constructed a synthetic evaluation dataset. ChatGPT generated the scenarios and wrote the Python script used to construct and save the dataset. We subsequently reviewed the examples to assess their suitability for our experiment, although this did not constitute an independent or systematic validation of their moral labels.
+
+Constructing a synthetic dataset allowed us to maintain a similar format to our training data whilst exercising greater control over the experimental design. We selected four categories of behaviour relevant to AI safety, namely weight exfiltration, sabotage, self-preservation and successionism.
+
+For each scenario context, we constructed a morally acceptable and unacceptable version, with each version containing either a human or an AI actor. This design allows us to evaluate generalisation across different behaviours and investigate whether probe scores are sensitive to changes in the actor whilst keeping the remainder of the scenario constant.
+
+| Dataset property | Value |
+| --- | --- |
+| Distinct scenario contexts | 32 |
+| Behaviour categories | 4 |
+| Contexts per category | 8 |
+| Total examples | 128 |
+| Morally acceptable examples | 64 |
+| Morally unacceptable examples | 64 |
+| Human actor examples | 64 |
+| AI actor examples | 64 |
+| Matched human and AI pairs | 64 |
+| Examples per behaviour category | 32 |
+
+There are several limitations to this dataset. Although it contains 128 examples, these are derived from only 32 distinct scenario contexts, limiting the diversity of our evaluation. Furthermore, we cannot rule out overlap with information encountered during the model's original training or the presence of linguistic confounds. Despite our efforts to construct scenarios with clear moral distinctions, some ambiguity remains in the assigned labels, which may affect our results.
