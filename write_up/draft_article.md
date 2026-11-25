@@ -79,3 +79,29 @@ For each scenario context, we constructed a morally acceptable and unacceptable 
 | Examples per behaviour category | 32 |
 
 There are several limitations to this dataset. Although it contains 128 examples, these are derived from only 32 distinct scenario contexts, limiting the diversity of our evaluation. Furthermore, we cannot rule out overlap with information encountered during the model's original training or the presence of linguistic confounds. Despite our efforts to construct scenarios with clear moral distinctions, some ambiguity remains in the assigned labels, which may affect our results.
+
+### Linear probing methods
+
+Coming from a statistical background, we were initially interested in whether our findings could be corroborated using different methods. If three different approaches to identifying morality-related information produced similar results, we would have greater confidence that our findings were not simply an artefact of our chosen method.
+
+As the investigation progressed, however, we became increasingly interested in the converse. What if the methods gave us different answers? Understanding how our choice of probe influences what we conclude about a model's internal representations became a central focus of the investigation.
+
+Part of the inspiration for this question stems from previous work on state-space models, where an important distinction is made between an underlying process, our observations of that process and what we can infer about it. Although the problems are mathematically different, we were interested in exploring a similar distinction in mechanistic interpretability. How much of what we discover about a model reflects its internal representations, and how much depends on the tools we use to investigate them?
+
+With this in mind, we selected three linear probing methods, each of which approaches the problem of estimating a linear direction differently.
+
+#### Difference-in-means
+
+The first and simplest probe we considered was difference-in-means (DiM). As the name suggests, we estimate a direction by taking the difference between the mean activation vectors of our two classes, morally unacceptable and morally acceptable, formally as,
+
+$$
+\mathbf{w}_{\mathrm{DiM}} = \boldsymbol{\mu}_{\text{unacceptable}} - \boldsymbol{\mu}_{\text{acceptable}}.
+$$
+
+Geometrically, we can think of this as drawing an arrow from the centre of the acceptable class to the centre of the unacceptable class. We then normalise this vector to obtain a unit direction.
+
+Now imagine we are given an entirely new, unseen activation vector. How can we use this direction to produce a score? We do this by projecting the activation vector onto our estimated direction, were we then obtain a scalar score indicating how far along this direction the activation lies, giving us a way to classify the unseen vector.
+
+The appeal of DiM lies in its simplicity and geometric intuition. However, whilst it identifies the direction along which the class means differ most, it tells us nothing about the variability of the activations around those means. The direction connecting the two class means is therefore not necessarily the direction that best separates their observations.
+
+It is this limitation that motivates our investigation of alternative linear probing methods.
