@@ -245,3 +245,13 @@ Our synthetic dataset presents further limitations. The scenarios were generated
 Finally, although our synthetic dataset contains 128 observations, these are derived from just 32 distinct contexts. This limits the diversity of our evaluation and introduces dependencies between observations. We therefore need to consider how much uncertainty surrounds our performance estimates and the differences we observe between probes.
 
 [Revisit statistical uncertainty following the context-level Bayesian bootstrap analysis.]
+
+## Future research
+
+There are three avenues of investigation that we would particularly like to explore.
+
+Firstly, does incorporating both human and AI-related scenarios during probe training improve generalisation? This would allow us to investigate whether greater diversity in the training data helps us recover information that remains useful across different actors and behaviours.
+
+Secondly, we would like to investigate how controlled changes to scenarios can help us identify the information our probes are exploiting. Distinguishing the concept we intend to study from information that merely correlates with it remains an important challenge in mechanistic interpretability.
+
+Finally, we would like to move beyond decoding information from model activations and investigate whether intervening along our estimated directions influences model behaviour. From an AI safety perspective, understanding the relationship between morality-related information and behaviour, and how this relationship might change during model training, seems particularly worthwhile.
