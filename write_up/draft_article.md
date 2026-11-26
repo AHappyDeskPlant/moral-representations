@@ -134,3 +134,36 @@ $$
 The first term penalises the probe for assigning low probabilities to the true labels, particularly when it is confidently wrong. The second penalises large weights, encouraging us to find a balance between fitting the training data and controlling overfitting.
 
 Unlike DiM, which estimates a direction using only the class means, logistic regression considers how well individual training observations are predicted. Despite using exactly the same activations, the two methods may therefore arrive at quite different directions.
+
+#### Shrinkage linear discriminant analysis
+
+The final probe we investigated was shrinkage linear discriminant analysis (LDA), which is similar in spirit to DiM but introduces an important additional ingredient, the covariance structure of the activations.
+
+Let's first look at the equation for the estimated direction.
+
+$$
+\mathbf{w}_{\mathrm{LDA}} =
+\hat{\boldsymbol{\Sigma}}_{\mathrm{shr}}^{-1}
+(\boldsymbol{\mu}_{\text{unacceptable}} -
+\boldsymbol{\mu}_{\text{acceptable}}).
+$$
+
+We can immediately recognise our difference-in-means vector from earlier, but this time it is multiplied by the inverse of a regularised estimate of the shared within-class covariance matrix. Why might this be useful?
+
+When we considered DiM, we focused entirely on the centres of the two classes. However, this tells us relatively little about how the activations are distributed around those centres. Two classes may have well-separated means whilst still containing considerable overlap between their observations.
+
+LDA accounts for this by considering the difference between the class means relative to the variability and correlations of the activations within the classes.
+
+Given the high dimensionality of our activations, estimating the covariance matrix reliably presents a further challenge. We therefore use shrinkage to regularise this estimate and improve its numerical stability.
+
+We now have three methods for estimating a linear direction, each approaching the same problem from a different statistical perspective. The interesting question is whether these differences in estimation translate into differences in what we discover about the model.
+
+### Evaluation methodology
+
+Now that we have established our three probes, how do we actually assess them? We selected two commonly used metrics, the area under the receiver operating characteristic curve (AUROC) and balanced accuracy.
+
+AUROC can be interpreted as the probability that a randomly selected positive example receives a higher score than a randomly selected negative example, with tied scores receiving half credit. It therefore tells us how well a probe ranks observations without requiring us to specify a classification threshold. Balanced accuracy, on the other hand, measures the proportion of correctly classified observations within each class and averages these proportions, giving equal importance to both classes regardless of their relative sizes.
+
+Why use both? A probe might be quite good at ranking observations whilst performing poorly when asked to assign them to a particular class. By considering both metrics, we can investigate these two aspects of probe performance.
+
+For each probe, we estimated its direction using the training data and selected a classification threshold using the validation data. We then fixed these thresholds before evaluating the probes on our synthetic transfer dataset. This was important because we wanted to investigate how well our probes generalised without adapting them to the new dataset. Selecting new thresholds would risk obscuring changes in the distribution of probe scores that are themselves of interest to our investigation.
