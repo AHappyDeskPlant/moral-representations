@@ -105,3 +105,32 @@ Now imagine we are given an entirely new, unseen activation vector. How can we u
 The appeal of DiM lies in its simplicity and geometric intuition. However, whilst it identifies the direction along which the class means differ most, it tells us nothing about the variability of the activations around those means. The direction connecting the two class means is therefore not necessarily the direction that best separates their observations.
 
 It is this limitation that motivates our investigation of alternative linear probing methods.
+
+#### Logistic regression
+
+Now that we have seen how DiM works, let's explore logistic regression and how it differs. We can summarise its prediction procedure using two equations.
+
+$$
+z = \mathbf{w}^{\top}\mathbf{x} + b
+$$
+
+$$
+p(y=1 \mid \mathbf{x}) = \frac{1}{1+e^{-z}}.
+$$
+
+The first equation tells us that we take a weighted combination of the elements of our activation vector, together with an intercept. We then pass this value through a sigmoid function to obtain a probability. Values closer to one indicate that the probe considers the scenario more likely to belong to the unacceptable class, whilst values closer to zero indicate the opposite.
+
+This all sounds fairly straightforward, but we have glossed over something. How do we actually find the weights?
+
+This is where optimisation comes in. We want to maximise the likelihood of observing our training labels given the corresponding activation vectors, or equivalently, minimise the negative log-likelihood. We also include an L2 regularisation term, giving us an objective of the general form
+
+$$
+\mathcal{L}(\mathbf{w}, b) =
+-\frac{1}{N}\sum_{i=1}^{N}
+\left[y_i\log p_i+(1-y_i)\log(1-p_i)\right]
++\lambda\|\mathbf{w}\|_2^2.
+$$
+
+The first term penalises the probe for assigning low probabilities to the true labels, particularly when it is confidently wrong. The second penalises large weights, encouraging us to find a balance between fitting the training data and controlling overfitting.
+
+Unlike DiM, which estimates a direction using only the class means, logistic regression considers how well individual training observations are predicted. Despite using exactly the same activations, the two methods may therefore arrive at quite different directions.
