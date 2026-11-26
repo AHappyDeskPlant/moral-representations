@@ -207,3 +207,25 @@ What makes these results particularly interesting is that, had we selected our p
 Within our experimental setting, better in-domain performance does not necessarily translate into better generalisation. This raises an important question for researchers investigating internal representations. How should we assess the usefulness of a probe when the information we want to recover may ultimately be of interest in a very different setting from the one in which we trained it?
 
 Our transfer dataset, however, contains both human and AI actors. Can we disentangle the effects of moving to a new dataset from those associated with changing the actor within a scenario?
+
+### Matched actor comparison
+
+So far, we have considered the performance of our probes across two different datasets. However, our synthetic dataset also allows us to investigate something more specific. How do our probe scores change when we compare scenarios involving human and AI actors?
+
+For each of our 64 matched pairs, we subtract the probe score of the human scenario from that of its AI counterpart. A negative difference therefore indicates that the probe assigns a lower score to the AI scenario.
+
+| Probe | Negative differences | Positive differences | Percentage negative |
+| --- | --- | --- | --- |
+| DiM | 42 | 22 | 65.6% |
+| Logistic regression | 55 | 9 | 85.9% |
+| Shrinkage LDA | 62 | 2 | 96.9% |
+
+What stands out here is the predominance of negative differences across all three probes, with this pattern becoming increasingly pronounced as we move from DiM to logistic regression and then to shrinkage LDA.
+
+Given that higher probe scores are associated with moral unacceptability, these results are particularly interesting. We observe a tendency for the probes to assign lower scores to scenarios involving AI actors, even when the assigned moral label remains unchanged. Furthermore, this tendency is present in both morally acceptable and unacceptable scenarios.
+
+This raises an interesting question. Are our probes becoming less effective at distinguishing morally acceptable from unacceptable behaviour, or are we primarily observing a shift in the distribution of their scores associated with the actor?
+
+[Insert matched actor comparison figure]
+
+[Insert actor-specific AUROC, balanced accuracy and uncertainty estimates following further analysis.]
