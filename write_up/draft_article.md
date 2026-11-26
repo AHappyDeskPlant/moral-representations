@@ -167,3 +167,23 @@ AUROC can be interpreted as the probability that a randomly selected positive ex
 Why use both? A probe might be quite good at ranking observations whilst performing poorly when asked to assign them to a particular class. By considering both metrics, we can investigate these two aspects of probe performance.
 
 For each probe, we estimated its direction using the training data and selected a classification threshold using the validation data. We then fixed these thresholds before evaluating the probes on our synthetic transfer dataset. This was important because we wanted to investigate how well our probes generalised without adapting them to the new dataset. Selecting new thresholds would risk obscuring changes in the distribution of probe scores that are themselves of interest to our investigation.
+
+## Results
+
+### In-domain performance
+
+Now let's explore what our results do and do not tell us about moral representations. We begin by looking at the performance of our three probes on the ETHICS validation dataset.
+
+| Probe | AUROC | Balanced accuracy |
+| --- | --- | --- |
+| DiM | 0.742 | 0.672 |
+| Logistic regression | 0.868 | 0.794 |
+| Shrinkage LDA | 0.887 | 0.807 |
+
+We can see a consistent improvement across the metrics as we move from DiM to logistic regression and then to shrinkage LDA. These results provide evidence that information relating to moral acceptability is linearly decodable from the model's activations.
+
+Whilst these results are encouraging, we should be careful not to overinterpret them. Our probes may be exploiting linguistic or contextual features associated with moral acceptability rather than recovering a moral representation itself.
+
+What is particularly interesting, however, is how much our results differ depending on the probe we use. Given that all three methods were trained and evaluated using exactly the same activations, how we attempt to identify morality-related information seems to be an important question in its own right.
+
+But does the ability to better distinguish between acceptable and unacceptable human scenarios translate into better performance when we move beyond our original dataset?
