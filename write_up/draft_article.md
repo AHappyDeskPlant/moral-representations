@@ -201,3 +201,33 @@ This raises an interesting question. Are our probes becoming less effective at d
 [Insert matched actor comparison figure]
 
 [Extend the results table with actor-specific AUROC and balanced accuracy, and add a figure showing uncertainty estimates following further analysis.]
+
+## Discussion
+
+### Methodological sensitivity
+
+Looking back at our results, we can see how the choice of probe can influence the conclusions we draw from an experiment. This brings us back to our earlier discussion of state-space models and the distinction between an underlying phenomenon and what we can infer about it through our observations.
+
+Consider how differently this article might have been written had we only investigated one of our three probes. Using shrinkage LDA alone, we might have concluded that morality-related information was readily decodable but transferred poorly beyond our original dataset. Had we instead chosen DiM, we might have arrived at a rather different conclusion about generalisation. What is interesting is that neither the underlying model nor the data would have changed, only our choice of probe.
+
+We would therefore encourage researchers to consider how sensitive their findings are to the methods they use, particularly when drawing conclusions about internal representations. Comparing a suite of probes offers one way of investigating this. Whilst agreement between methods may increase our confidence in a finding, disagreement can be equally informative, revealing limitations that might otherwise have gone unnoticed.
+
+### Generalisation and implications for AI safety
+
+Another question our results raise is whether training probes exclusively on human moral scenarios is sufficient when our ultimate interest lies in understanding AI-related behaviours.
+
+Imagine we had trained a probe on human moral scenarios and achieved an AUROC of nearly 0.9 on our validation dataset. We might reasonably feel encouraged by this result, but how much confidence should it give us when investigating behaviours exhibited by AI systems?
+
+As our experiment illustrates, strong performance on human moral scenarios does not necessarily translate into strong performance beyond the original dataset. This is particularly relevant from an AI safety perspective, where we may be interested in behaviours that differ considerably from those encountered during probe training.
+
+We would therefore encourage researchers to consider not only the diversity of their training data but also whether their evaluation data adequately reflects the intended application of their probes. Exploring whether incorporating AI-related scenarios during training improves generalisation would be a natural extension of our investigation.
+
+### Interpreting internal representations
+
+A final point worth considering is what our probes might actually be identifying. Suppose that the morally unacceptable scenarios within our training data disproportionately contain words associated with violence, deception or harm. Our probes might learn to exploit information associated with these concepts rather than moral acceptability itself.
+
+From our perspective, we might observe a high AUROC and balanced accuracy and conclude that we have successfully identified a moral representation, when in fact our probes are exploiting information that happens to correlate with our labels.
+
+How might we investigate this? One approach would be to systematically vary the language used to describe a scenario whilst preserving its moral acceptability, or change its moral acceptability whilst retaining much of its original wording. Examining how our probes respond to these changes could help us better understand what information they are exploiting.
+
+We believe that identifying and investigating potential confounds should be an important part of research into internal representations. Even when we cannot rule out alternative explanations, being transparent about them allows readers to better understand the strength and limitations of our conclusions.
