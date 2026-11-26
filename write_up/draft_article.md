@@ -255,3 +255,13 @@ Firstly, does incorporating both human and AI-related scenarios during probe tra
 Secondly, we would like to investigate how controlled changes to scenarios can help us identify the information our probes are exploiting. Distinguishing the concept we intend to study from information that merely correlates with it remains an important challenge in mechanistic interpretability.
 
 Finally, we would like to move beyond decoding information from model activations and investigate whether intervening along our estimated directions influences model behaviour. From an AI safety perspective, understanding the relationship between morality-related information and behaviour, and how this relationship might change during model training, seems particularly worthwhile.
+
+## Conclusion
+
+Throughout this investigation, we have seen that morality-related information is linearly decodable within our experimental setting, that better in-domain performance does not necessarily translate into better generalisation, and that strong predictive performance alone does not establish that we have recovered the concept of interest.
+
+However, if there is one finding we would particularly like the reader to take away from this article, it is how differently we might have interpreted our results had we chosen only one probing method.
+
+As researchers, we are naturally interested in the phenomena we investigate, but we should also be curious about the tools through which we investigate them. Understanding the limitations and influence of these tools is itself a worthwhile scientific endeavour.
+
+We hope that, having read this article, you have a newfound appreciation for this distinction.
