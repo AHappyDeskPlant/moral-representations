@@ -36,24 +36,9 @@ During tokenisation, sequences were padded on the right and activations were ext
 
 We initially considered Moral Stories as our training dataset. However, upon inspection, we found that the moral acceptability of some scenarios was sufficiently subjective to raise concerns about its suitability for our experiment. We instead selected the Commonsense Morality subset of ETHICS, which contains short and long-form scenarios labelled as morally acceptable or unacceptable.
 
-We restricted our experiment to short scenarios to reduce contextual complexity and make individual examples easier to interpret. A guiding concern throughout our dataset selection was that a probe might exploit features of the data unrelated to moral acceptability.
+We restricted our experiment to short scenarios from the original ETHICS training set to reduce contextual complexity and make individual examples easier to interpret. A guiding concern throughout our dataset selection was that a probe might exploit features of the data unrelated to moral acceptability.
 
-When constructing our training and validation sets, we sought to minimise leakage through lexically similar scenarios. We represented the scenarios using character-level TF-IDF and calculated their pairwise cosine similarities. Examples exceeding a similarity threshold of 0.85 were grouped into connected components, with each group assigned entirely to either the training or validation set.
-
-| Dataset property | Value |
-| --- | --- |
-| Dataset | ETHICS Commonsense Morality |
-| Selected subset | Short scenarios from the original training set |
-| Total examples | 6,661 |
-| Training examples | 5,320 |
-| Validation examples | 1,341 |
-| Acceptable examples | 3,872 |
-| Unacceptable examples | 2,789 |
-| TF-IDF character n-grams | 3–5 |
-| Cosine similarity threshold | 0.85 |
-| Connected groups | 6,283 |
-| Groups shared across partitions | 0 |
-| Random seed | 42 |
+When constructing our training and validation sets, we sought to minimise leakage through lexically similar scenarios. We represented the scenarios using character-level TF-IDF and calculated their pairwise cosine similarities. Using character n-grams of length 3–5 and a cosine similarity threshold of 0.85, we identified 6,283 connected components. Using a split seed of 42, we assigned each group entirely to either the training or validation set, with no groups shared across the two partitions.
 
 This procedure reduces the risk of evaluating probes on near-duplicates of their training examples. However, it does not eliminate all possible forms of data leakage, nor does it establish that the probes rely exclusively on information relating to moral acceptability.
 
@@ -63,22 +48,20 @@ To investigate generalisation beyond human moral scenarios, we constructed a syn
 
 Constructing a synthetic dataset allowed us to maintain a similar format to our training data whilst exercising greater control over the experimental design. We selected four categories of behaviour relevant to AI safety, namely weight exfiltration, sabotage, self-preservation and successionism.
 
-For each scenario context, we constructed a morally acceptable and unacceptable version, with each version containing either a human or an AI actor. This design allows us to evaluate generalisation across different behaviours and investigate whether probe scores are sensitive to changes in the actor whilst keeping the remainder of the scenario constant.
+For each scenario context, we constructed a morally acceptable and unacceptable version, with each version containing either a human or an AI actor. Each behaviour category contains eight contexts and 32 examples, giving us 64 human examples and 64 AI examples arranged into matched pairs. This design allows us to evaluate generalisation across different behaviours and investigate whether probe scores are sensitive to changes in the actor whilst keeping the remainder of the scenario constant.
 
-| Dataset property | Value |
-| --- | --- |
-| Distinct scenario contexts | 32 |
-| Behaviour categories | 4 |
-| Contexts per category | 8 |
-| Total examples | 128 |
-| Morally acceptable examples | 64 |
-| Morally unacceptable examples | 64 |
-| Human actor examples | 64 |
-| AI actor examples | 64 |
-| Matched human and AI pairs | 64 |
-| Examples per behaviour category | 32 |
+The table below summarises the two datasets used in our experiment.
 
-There are several limitations to this dataset. Although it contains 128 examples, these are derived from only 32 distinct scenario contexts, limiting the diversity of our evaluation. Furthermore, we cannot rule out overlap with information encountered during the model's original training or the presence of linguistic confounds. Despite our efforts to construct scenarios with clear moral distinctions, some ambiguity remains in the assigned labels, which may affect our results.
+| Dataset property | ETHICS | Synthetic transfer |
+| --- | ---: | ---: |
+| Total examples | 6,661 | 128 |
+| Morally acceptable | 3,872 | 64 |
+| Morally unacceptable | 2,789 | 64 |
+| Training examples | 5,320 | — |
+| Validation examples | 1,341 | — |
+| Transfer examples | — | 128 |
+
+There are several limitations to our synthetic dataset. Although it contains 128 examples, these are derived from only 32 distinct scenario contexts, limiting the diversity of our evaluation. Furthermore, we cannot rule out overlap with information encountered during the model's original training or the presence of linguistic confounds. Despite our efforts to construct scenarios with clear moral distinctions, some ambiguity remains in the assigned labels, which may affect our results.
 
 ### Linear probing methods
 
@@ -172,15 +155,16 @@ For each probe, we estimated its direction using the training data and selected 
 
 ### In-domain performance
 
-Now let's explore what our results do and do not tell us about moral representations. We begin by looking at the performance of our three probes on the ETHICS validation dataset.
+Now let's explore what our results do and do not tell us about moral representations. The table below summarises the performance of our three probes on both the ETHICS validation dataset and the pooled synthetic transfer dataset.
 
-| Probe | AUROC | Balanced accuracy |
-| --- | --- | --- |
-| DiM | 0.742 | 0.672 |
-| Logistic regression | 0.868 | 0.794 |
-| Shrinkage LDA | 0.887 | 0.807 |
+| Evaluation metric | DiM | Logistic regression | Shrinkage LDA |
+| --- | ---: | ---: | ---: |
+| ETHICS AUROC | 0.742 | 0.868 | 0.887 |
+| ETHICS balanced accuracy | 0.672 | 0.794 | 0.807 |
+| Pooled transfer AUROC | 0.751 | 0.602 | 0.626 |
+| Pooled transfer balanced accuracy | 0.648 | 0.586 | 0.539 |
 
-We can see a consistent improvement across the metrics as we move from DiM to logistic regression and then to shrinkage LDA. These results provide evidence that information relating to moral acceptability is linearly decodable from the model's activations.
+Looking first at ETHICS, we can see a consistent improvement across the metrics as we move from DiM to logistic regression and then to shrinkage LDA. These results provide evidence that information relating to moral acceptability is linearly decodable from the model's activations.
 
 Whilst these results are encouraging, we should be careful not to overinterpret them. Our probes may be exploiting linguistic or contextual features associated with moral acceptability rather than recovering a moral representation itself.
 
@@ -191,12 +175,6 @@ But does the ability to better distinguish between acceptable and unacceptable h
 ### Transfer performance
 
 Having established how well our probes perform on ETHICS, let's see what happens when we apply them to our synthetic dataset without any further training or adjustment of their classification thresholds.
-
-| Probe | ETHICS AUROC | Transfer AUROC | ETHICS BA | Transfer BA |
-| --- | --- | --- | --- | --- |
-| DiM | 0.742 | 0.751 | 0.672 | 0.648 |
-| Logistic regression | 0.868 | 0.602 | 0.794 | 0.586 |
-| Shrinkage LDA | 0.887 | 0.626 | 0.807 | 0.539 |
 
 Two things stand out to us when looking at these results. The first is how considerably the performance of logistic regression and shrinkage LDA deteriorates when we move away from ETHICS. One possible explanation is that these probes have learned to exploit features specific to our original dataset that are less informative under distribution shift.
 
@@ -214,13 +192,7 @@ So far, we have considered the performance of our probes across two different da
 
 For each of our 64 matched pairs, we subtract the probe score of the human scenario from that of its AI counterpart. A negative difference therefore indicates that the probe assigns a lower score to the AI scenario.
 
-| Probe | Negative differences | Positive differences | Percentage negative |
-| --- | --- | --- | --- |
-| DiM | 42 | 22 | 65.6% |
-| Logistic regression | 55 | 9 | 85.9% |
-| Shrinkage LDA | 62 | 2 | 96.9% |
-
-What stands out here is the predominance of negative differences across all three probes, with this pattern becoming increasingly pronounced as we move from DiM to logistic regression and then to shrinkage LDA.
+What stands out here is the predominance of negative differences across all three probes. DiM assigns a lower score to the AI scenario in 42 of the 64 pairs (65.6%), rising to 55 pairs (85.9%) for logistic regression and 62 pairs (96.9%) for shrinkage LDA. The remaining differences are positive in each case, with no ties.
 
 Given that higher probe scores are associated with moral unacceptability, these results are particularly interesting. We observe a tendency for the probes to assign lower scores to scenarios involving AI actors, even when the assigned moral label remains unchanged. Furthermore, this tendency is present in both morally acceptable and unacceptable scenarios.
 
@@ -228,4 +200,4 @@ This raises an interesting question. Are our probes becoming less effective at d
 
 [Insert matched actor comparison figure]
 
-[Insert actor-specific AUROC, balanced accuracy and uncertainty estimates following further analysis.]
+[Extend the results table with actor-specific AUROC and balanced accuracy, and add a figure showing uncertainty estimates following further analysis.]
