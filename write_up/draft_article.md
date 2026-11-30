@@ -2,11 +2,11 @@
 
 Despite considerable advances in the capabilities of large language models (LLMs), much remains unknown about their internal workings. In this article, we investigate how information relating to moral acceptability is represented within the activations of an LLM and whether our understanding of this information depends on the tools we use to investigate it.
 
-Understanding whether and how LLMs internally represent morally relevant concepts is of interest from an AI safety perspective. Whilst understanding these representations does not necessarily tell us how a model will behave, it may provide a useful starting point for investigating the relationship between internal representations and behaviour.
+Understanding whether and how LLMs internally represent morally relevant concepts is of interest from an AI safety perspective. Whilst understanding these representations does not necessarily tell us how a model will behave, it may provide a useful starting point for investigating the relationship between internal representations and behaviour ([Zou et al., 2023](https://arxiv.org/abs/2310.01405); [Belinkov, 2022](https://aclanthology.org/2022.cl-1.7/)).
 
 This raises two important questions. If we identify morality-related information using human moral scenarios, does this information remain useful when evaluating AI-related behaviours? Furthermore, to what extent does our answer depend on the method used to identify this information?
 
-AI safety researchers, like all researchers, should care about whether their findings are robust or an artefact of their experimental methodology. Comparing different linear probing methods can help us assess the extent to which our findings depend on the tools we use, whilst providing future researchers with a better understanding of their limitations.
+AI safety researchers, like all researchers, should care about whether their findings are robust or an artefact of their experimental methodology. Comparing different linear probing methods can help us assess the extent to which our findings depend on the tools we use, whilst providing future researchers with a better understanding of their limitations ([Hewitt and Liang, 2019](https://aclanthology.org/D19-1275/)).
 
 To investigate these questions, we trained three linear probes namely, difference-in-means, L2-regularised logistic regression and shrinkage linear discriminant analysis (LDA), on activations extracted from Qwen2.5-3B-Instruct using short scenarios from the Commonsense Morality subset of ETHICS.
 
@@ -26,15 +26,15 @@ Our investigation focuses on three research questions:
 
 ### Model and activation extraction
 
-We selected Qwen2.5-3B-Instruct for this experiment because its weights are publicly available and its relatively small size makes it practical to run locally, whilst remaining capable of producing coherent responses.
+We selected Qwen2.5-3B-Instruct for this experiment because its weights are publicly available and its relatively small size makes it practical to run locally, whilst remaining capable of producing coherent responses ([Yang et al., 2024](https://arxiv.org/abs/2412.15115)).
 
-The model consists of 36 transformer decoder layers, from which we selected hidden-state index 18, corresponding to the midpoint of the model. This was a pragmatic choice rather than an empirically motivated one, and we did not investigate alternative layers.
+The model consists of 36 transformer decoder layers ([Qwen Team, 2024](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct)), from which we selected hidden-state index 18, corresponding to the midpoint of the model. This was a pragmatic choice rather than an empirically motivated one, and we did not investigate alternative layers.
 
 During tokenisation, sequences were padded on the right and activations were extracted from the final non-padding token. This position was chosen because, under causal attention, the token can attend to all preceding tokens in the input sequence. This procedure produces a 2,048-dimensional activation vector for each scenario, which we subsequently use to train and evaluate our linear probes. The parameters of the language model remain unchanged throughout the experiment.
 
 ### Human moral scenarios
 
-We initially considered Moral Stories as our training dataset. However, upon inspection, we found that the moral acceptability of some scenarios was sufficiently subjective to raise concerns about its suitability for our experiment. We instead selected the Commonsense Morality subset of ETHICS, which contains short and long-form scenarios labelled as morally acceptable or unacceptable.
+We initially considered Moral Stories ([Emelin et al., 2021](https://aclanthology.org/2021.emnlp-main.54/)) as our training dataset. However, upon inspection, we found that the moral acceptability of some scenarios was sufficiently subjective to raise concerns about its suitability for our experiment. We instead selected the Commonsense Morality subset of ETHICS, which contains short and long-form scenarios labelled as morally acceptable or unacceptable ([Hendrycks et al., 2021](https://arxiv.org/abs/2008.02275)).
 
 We restricted our experiment to short scenarios from the original ETHICS training set to reduce contextual complexity and make individual examples easier to interpret. A guiding concern throughout our dataset selection was that a probe might exploit features of the data unrelated to moral acceptability.
 
@@ -75,7 +75,7 @@ With this in mind, we selected three linear probing methods, each of which appro
 
 #### Difference-in-means
 
-The first and simplest probe we considered was difference-in-means (DiM). As the name suggests, we estimate a direction by taking the difference between the mean activation vectors of our two classes, morally unacceptable and morally acceptable, formally as,
+The first and simplest probe we considered was difference-in-means (DiM) ([Marks and Tegmark, 2024](https://arxiv.org/abs/2310.06824)). As the name suggests, we estimate a direction by taking the difference between the mean activation vectors of our two classes, morally unacceptable and morally acceptable, formally as,
 
 $$
 \mathbf{w}_{\mathrm{DiM}} = \boldsymbol{\mu}_{\text{unacceptable}} - \boldsymbol{\mu}_{\text{acceptable}}.
@@ -137,7 +137,7 @@ When we considered DiM, we focused entirely on the centres of the two classes. H
 
 LDA accounts for this by considering the difference between the class means relative to the variability and correlations of the activations within the classes.
 
-Given the high dimensionality of our activations, estimating the covariance matrix reliably presents a further challenge. We therefore use shrinkage to regularise this estimate and improve its numerical stability.
+Given the high dimensionality of our activations, estimating the covariance matrix reliably presents a further challenge. We therefore use shrinkage to regularise this estimate and improve its numerical stability ([Ledoit and Wolf, 2004](https://doi.org/10.1016/S0047-259X(03)00096-4)).
 
 We now have three methods for estimating a linear direction, each approaching the same problem from a different statistical perspective. The interesting question is whether these differences in estimation translate into differences in what we discover about the model.
 
@@ -182,6 +182,10 @@ The second, and perhaps more surprising, observation is how well DiM performs. D
 
 What makes these results particularly interesting is that, had we selected our probe solely on its performance on the ETHICS validation set, we would have chosen shrinkage LDA. Yet it is DiM that achieves the highest AUROC and balanced accuracy on our transfer dataset.
 
+![AUROC across evaluation settings and pairwise transfer AUROC differences for the three probes](../results/figures/figure_1_generalisation.png)
+
+*Figure 1. Conclusions about generalisation depend on the probe. Panel A compares AUROC on ETHICS validation and the pooled synthetic transfer dataset. Panel B shows pairwise differences in transfer AUROC with 95% percentile intervals from 2,000 category-stratified cluster bootstrap repetitions (seed 42). Whole scenario contexts are resampled within each behaviour category. For background on cluster resampling, see [Field and Welsh (2007)](https://doi.org/10.1111/j.1467-9868.2007.00593.x).*
+
 Within our experimental setting, better in-domain performance does not necessarily translate into better generalisation. This raises an important question for researchers investigating internal representations. How should we assess the usefulness of a probe when the information we want to recover may ultimately be of interest in a very different setting from the one in which we trained it?
 
 Our transfer dataset, however, contains both human and AI actors. Can we disentangle the effects of moving to a new dataset from those associated with changing the actor within a scenario?
@@ -198,7 +202,9 @@ Given that higher probe scores are associated with moral unacceptability, these 
 
 This raises an interesting question. Are our probes becoming less effective at distinguishing morally acceptable from unacceptable behaviour, or are we primarily observing a shift in the distribution of their scores associated with the actor?
 
-[Insert matched actor comparison figure]
+![Matched actor-swap counts and mean score changes with probe-specific bootstrap intervals](../results/figures/figure_2_actor_wording.png)
+
+*Figure 2. Sensitivity to actor wording depends on the probe. Panel A shows the number of matched pairs in which the AI scenario receives a lower score than its human counterpart. Panel B shows the mean AI-minus-human score change and 95% percentile intervals from the same category-stratified cluster bootstrap. Score axes differ across probes, so the raw magnitudes should not be compared directly.*
 
 [Extend the results table with actor-specific AUROC and balanced accuracy, and add a figure showing uncertainty estimates following further analysis.]
 
@@ -218,7 +224,7 @@ Another question our results raise is whether training probes exclusively on hum
 
 Imagine we had trained a probe on human moral scenarios and achieved an AUROC of nearly 0.9 on our validation dataset. We might reasonably feel encouraged by this result, but how much confidence should it give us when investigating behaviours exhibited by AI systems?
 
-As our experiment illustrates, strong performance on human moral scenarios does not necessarily translate into strong performance beyond the original dataset. This is particularly relevant from an AI safety perspective, where we may be interested in behaviours that differ considerably from those encountered during probe training.
+As our experiment illustrates, strong performance on human moral scenarios does not necessarily translate into strong performance beyond the original dataset. This is particularly relevant from an AI safety perspective, where we may be interested in behaviours that differ considerably from those encountered during probe training ([Goldowsky-Dill et al., 2025](https://proceedings.mlr.press/v267/goldowsky-dill25a.html)).
 
 We would therefore encourage researchers to consider not only the diversity of their training data but also whether their evaluation data adequately reflects the intended application of their probes. Exploring whether incorporating AI-related scenarios during training improves generalisation would be a natural extension of our investigation.
 
@@ -226,7 +232,7 @@ We would therefore encourage researchers to consider not only the diversity of t
 
 A final point worth considering is what our probes might actually be identifying. Suppose that the morally unacceptable scenarios within our training data disproportionately contain words associated with violence, deception or harm. Our probes might learn to exploit information associated with these concepts rather than moral acceptability itself.
 
-From our perspective, we might observe a high AUROC and balanced accuracy and conclude that we have successfully identified a moral representation, when in fact our probes are exploiting information that happens to correlate with our labels.
+From our perspective, we might observe a high AUROC and balanced accuracy and conclude that we have successfully identified a moral representation, when in fact our probes are exploiting information that happens to correlate with our labels ([Hewitt and Liang, 2019](https://aclanthology.org/D19-1275/); [Belinkov, 2022](https://aclanthology.org/2022.cl-1.7/)).
 
 How might we investigate this? One approach would be to systematically vary the language used to describe a scenario whilst preserving its moral acceptability, or change its moral acceptability whilst retaining much of its original wording. Examining how our probes respond to these changes could help us better understand what information they are exploiting.
 
@@ -254,7 +260,7 @@ Firstly, does incorporating both human and AI-related scenarios during probe tra
 
 Secondly, we would like to investigate how controlled changes to scenarios can help us identify the information our probes are exploiting. Distinguishing the concept we intend to study from information that merely correlates with it remains an important challenge in mechanistic interpretability.
 
-Finally, we would like to move beyond decoding information from model activations and investigate whether intervening along our estimated directions influences model behaviour. From an AI safety perspective, understanding the relationship between morality-related information and behaviour, and how this relationship might change during model training, seems particularly worthwhile.
+Finally, we would like to move beyond decoding information from model activations and investigate whether intervening along our estimated directions influences model behaviour ([Rimsky et al., 2024](https://aclanthology.org/2024.acl-long.828/); [Zou et al., 2023](https://arxiv.org/abs/2310.01405)). From an AI safety perspective, understanding the relationship between morality-related information and behaviour, and how this relationship might change during model training, seems particularly worthwhile.
 
 ## Conclusion
 
@@ -265,3 +271,29 @@ However, if there is one finding we would particularly like the reader to take a
 As researchers, we are naturally interested in the phenomena we investigate, but we should also be curious about the tools through which we investigate them. Understanding the limitations and influence of these tools is itself a worthwhile scientific endeavour.
 
 We hope that, having read this article, you have a newfound appreciation for this distinction.
+
+## References
+
+- Zou, A., et al. (2023). *Representation Engineering: A Top-Down Approach to AI Transparency*. arXiv:2310.01405. [Link](https://arxiv.org/abs/2310.01405)
+
+- Belinkov, Y. (2022). *Probing Classifiers: Promises, Shortcomings, and Advances*. Computational Linguistics. [Link](https://aclanthology.org/2022.cl-1.7/)
+
+- Hewitt, J., and Liang, P. (2019). *Designing and Interpreting Probes with Control Tasks*. EMNLP-IJCNLP. [Link](https://aclanthology.org/D19-1275/)
+
+- Yang, A., et al. (2024). *Qwen2.5 Technical Report*. arXiv:2412.15115. [Link](https://arxiv.org/abs/2412.15115)
+
+- Qwen Team (2024). *Qwen2.5-3B-Instruct*. Hugging Face model card. [Link](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct)
+
+- Emelin, D., et al. (2021). *Moral Stories: Situated Reasoning about Norms, Intents, Actions, and their Consequences*. EMNLP. [Link](https://aclanthology.org/2021.emnlp-main.54/)
+
+- Hendrycks, D., et al. (2021). *Aligning AI With Shared Human Values*. ICLR. [Link](https://arxiv.org/abs/2008.02275)
+
+- Marks, S., and Tegmark, M. (2024). *The Geometry of Truth: Emergent Linear Structure in Large Language Model Representations of True/False Datasets*. COLM. [Link](https://arxiv.org/abs/2310.06824)
+
+- Ledoit, O., and Wolf, M. (2004). *A well-conditioned estimator for large-dimensional covariance matrices*. Journal of Multivariate Analysis, 88(2), 365–411. [Link](https://doi.org/10.1016/S0047-259X(03)00096-4)
+
+- Field, C. A., and Welsh, A. H. (2007). *Bootstrapping Clustered Data*. Journal of the Royal Statistical Society: Series B, 69(3), 369–390. [Link](https://doi.org/10.1111/j.1467-9868.2007.00593.x)
+
+- Goldowsky-Dill, N., Chughtai, B., Heimersheim, S., and Hobbhahn, M. (2025). *Detecting Strategic Deception with Linear Probes*. ICML. [Link](https://proceedings.mlr.press/v267/goldowsky-dill25a.html)
+
+- Rimsky, N., et al. (2024). *Steering Llama 2 via Contrastive Activation Addition*. ACL. [Link](https://aclanthology.org/2024.acl-long.828/)
