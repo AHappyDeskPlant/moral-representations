@@ -112,9 +112,7 @@ What is particularly interesting when comparing logistic regression with DiM is 
 
 #### Shrinkage linear discriminant analysis
 
-The final probe we investigated was shrinkage linear discriminant analysis (LDA), which is similar in spirit to DiM but introduces an important additional ingredient, the covariance structure of the activations.
-
-Let's first look at the equation for the estimated direction.
+The final probe we investigated was shrinkage linear discriminant analysis (LDA). This method is similar in spirit to DiM but introduces something that we previously overlooked, the covariance structure of our activations. To understand why this might be useful, let's first consider the equation for our estimated direction.
 
 $$
 \mathbf{w}_{\mathrm{LDA}} =
@@ -123,15 +121,11 @@ $$
 \boldsymbol{\mu}_{\text{acceptable}}).
 $$
 
-We can immediately recognise our difference-in-means vector from earlier, but this time it is multiplied by the inverse of a regularised estimate of the shared within-class covariance matrix. Why might this be useful?
+We can immediately recognise our difference-in-means vector from earlier, but this time it is multiplied by the inverse of a regularised estimate of the shared within-class covariance matrix. Recall that when we considered DiM, we were concerned only with where the centres of our two classes lay. However, imagine two classes whose means are well separated but whose observations vary considerably along the direction connecting them. Perhaps there is another direction along which the means are less separated but the observations overlap considerably less. It is this distinction that makes LDA particularly interesting, as it accounts for the separation between the class means relative to the variability and correlations of the observations within each class.
 
-When we considered DiM, we focused entirely on the centres of the two classes. However, this tells us relatively little about how the activations are distributed around those centres. Two classes may have well-separated means whilst still containing considerable overlap between their observations.
+There is, however, a further consideration. Given that our activations are 2,048-dimensional, reliably estimating and inverting the covariance matrix can be challenging. We therefore use shrinkage to regularise our covariance estimate, improving its conditioning and reducing our reliance on potentially noisy estimates of the covariance structure ([Ledoit and Wolf, 2004](https://doi.org/10.1016/S0047-259X(03)00096-4)).
 
-LDA accounts for this by considering the difference between the class means relative to the variability and correlations of the activations within the classes.
-
-Given the high dimensionality of our activations, estimating the covariance matrix reliably presents a further challenge. We therefore use shrinkage to regularise this estimate and improve its numerical stability ([Ledoit and Wolf, 2004](https://doi.org/10.1016/S0047-259X(03)00096-4)).
-
-We now have three methods for estimating a linear direction, each approaching the same problem from a different statistical perspective. The interesting question is whether these differences in estimation translate into differences in what we discover about the model.
+We now have three methods for estimating a linear direction. DiM considers where the centres of our classes lie, logistic regression considers how well we predict the labels of individual observations, and LDA considers the separation between our classes relative to their within-class covariance structure. Despite all three methods having access to exactly the same information, they approach the problem of identifying a direction quite differently. What we are particularly interested in now is whether these differences translate into different conclusions about the information contained within the model's activations.
 
 ### Evaluation methodology
 
