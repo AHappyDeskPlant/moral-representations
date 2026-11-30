@@ -73,23 +73,19 @@ Let's explore each of these methods, starting with perhaps the simplest approach
 
 #### Difference-in-means
 
-The first and simplest probe we considered was difference-in-means (DiM) ([Marks and Tegmark, 2024](https://arxiv.org/abs/2310.06824)). As the name suggests, we estimate a direction by taking the difference between the mean activation vectors of our two classes, morally unacceptable and morally acceptable, formally as,
+The first and simplest probe we considered was difference-in-means (DiM) ([Marks and Tegmark, 2024](https://arxiv.org/abs/2310.06824)). As the name suggests, we estimate a direction by taking the difference between the mean activation vectors of our two classes, morally unacceptable and morally acceptable.
 
 $$
 \mathbf{w}_{\mathrm{DiM}} = \boldsymbol{\mu}_{\text{unacceptable}} - \boldsymbol{\mu}_{\text{acceptable}}.
 $$
 
-Geometrically, we can think of this as drawing an arrow from the centre of the acceptable class to the centre of the unacceptable class. We then normalise this vector to obtain a unit direction.
+Geometrically, we can think of this as drawing an arrow from the centre of the acceptable class to the centre of the unacceptable class. We then normalise this vector to obtain a unit direction. Now imagine we are presented with an entirely new activation vector. By projecting this vector onto our estimated direction, we obtain a scalar score that tells us how far along this direction the activation lies. Higher scores are associated with moral unacceptability, and by introducing a classification threshold, we can use these scores to distinguish between the two classes.
 
-Now imagine we are given an entirely new, unseen activation vector. How can we use this direction to produce a score? We do this by projecting the activation vector onto our estimated direction, were we then obtain a scalar score indicating how far along this direction the activation lies, giving us a way to classify the unseen vector.
-
-The appeal of DiM lies in its simplicity and geometric intuition. However, whilst it identifies the direction along which the class means differ most, it tells us nothing about the variability of the activations around those means. The direction connecting the two class means is therefore not necessarily the direction that best separates their observations.
-
-It is this limitation that motivates our investigation of alternative linear probing methods.
+What makes DiM appealing is its simplicity and the ease with which we can interpret it geometrically. However, whilst we have considered where the centres of our two classes lie, we have paid no attention to how the individual observations are distributed around them. The direction connecting the two class means is therefore not necessarily the direction that best separates their observations. With this in mind, what if we instead approached the problem by explicitly considering how well we classify our training examples? This brings us to our second probing method, logistic regression.
 
 #### Logistic regression
 
-Now that we have seen how DiM works, let's explore logistic regression and how it differs. We can summarise its prediction procedure using two equations.
+Rather than estimating a direction using only the centres of our two classes, logistic regression considers how well we predict the labels of individual training examples. We can summarise its prediction procedure using two equations.
 
 $$
 z = \mathbf{w}^{\top}\mathbf{x} + b
@@ -99,11 +95,9 @@ $$
 p(y=1 \mid \mathbf{x}) = \frac{1}{1+e^{-z}}.
 $$
 
-The first equation tells us that we take a weighted combination of the elements of our activation vector, together with an intercept. We then pass this value through a sigmoid function to obtain a probability. Values closer to one indicate that the probe considers the scenario more likely to belong to the unacceptable class, whilst values closer to zero indicate the opposite.
+The first equation should feel somewhat familiar given our discussion of DiM. We take a weighted combination of the elements of our activation vector, this time including an intercept, and pass the resulting value through a sigmoid function to obtain an estimated probability. Values closer to one indicate that the probe considers the scenario more likely to belong to the morally unacceptable class, whilst values closer to zero indicate the opposite.
 
-This all sounds fairly straightforward, but we have glossed over something. How do we actually find the weights?
-
-This is where optimisation comes in. We want to maximise the likelihood of observing our training labels given the corresponding activation vectors, or equivalently, minimise the negative log-likelihood. We also include an L2 regularisation term, giving us an objective of the general form
+This all sounds fairly straightforward, but we have glossed over something. How do we actually find the weights? This is where optimisation comes in. We want to maximise the likelihood of observing our training labels given their corresponding activation vectors, or equivalently, minimise the negative log-likelihood. We also introduce an L2 regularisation term, giving us an objective of the general form
 
 $$
 \mathcal{L}(\mathbf{w}, b) =
@@ -112,9 +106,9 @@ $$
 +\lambda\|\mathbf{w}\|_2^2.
 $$
 
-The first term penalises the probe for assigning low probabilities to the true labels, particularly when it is confidently wrong. The second penalises large weights, encouraging us to find a balance between fitting the training data and controlling overfitting.
+The first term penalises the probe for assigning low probabilities to the true labels, particularly when it is confidently wrong, whilst the second penalises large weights. We are therefore looking to find a balance between fitting our training data and controlling overfitting.
 
-Unlike DiM, which estimates a direction using only the class means, logistic regression considers how well individual training observations are predicted. Despite using exactly the same activations, the two methods may therefore arrive at quite different directions.
+What is particularly interesting when comparing logistic regression with DiM is that both methods use exactly the same activations to estimate a linear direction, yet there is no reason to expect these directions to be the same. Before we investigate whether these different approaches lead to different experimental findings, let's consider one final method that approaches the problem from another statistical perspective, linear discriminant analysis.
 
 #### Shrinkage linear discriminant analysis
 
