@@ -65,7 +65,7 @@ def generalisation(validation, bootstrap, output):
     fig.text(.075, .951, 'Conclusions about generalisation depend on the probe',
              fontsize=17.5, fontweight='bold', va='top')
     fig.text(.075, .895, 'Qwen2.5-3B-Instruct  ·  Hidden-state index 18', fontsize=11, color=MUTED)
-    ax = fig.add_axes([.13, .51, .77, .32])
+    ax = fig.add_axes((.13, .51, .77, .32))
     panel(ax, 'A', 'AUROC across evaluation settings')
     grid(ax, 'y')
     ax.set_xlim(-.35, 1.80)
@@ -84,7 +84,7 @@ def generalisation(validation, bootstrap, output):
         ax.annotate(NAMES[key], (1, b), xytext=(12, dy),
                     textcoords='offset points', ha='left', va='center', color=c,
                     fontsize=10, fontweight='bold')
-    ax = fig.add_axes([.32, .145, .57, .205])
+    ax = fig.add_axes((.32, .145, .57, .205))
     panel(ax, 'B', 'Pairwise transfer AUROC differences')
     grid(ax, 'x')
     comparisons = [('DIM-Logistic_AUROC', 'DiM − Logistic', COLORS['DIM']),
@@ -109,7 +109,7 @@ def actor_wording(bootstrap, neg, pos, zero, output):
     fig.text(.075, .951, 'Sensitivity to actor wording depends on the probe',
              fontsize=17.5, fontweight='bold', va='top')
     fig.text(.075, .895, 'Matched human and AI scenarios  ·  64 pairs across 32 contexts', fontsize=11, color=MUTED)
-    ax = fig.add_axes([.32, .53, .57, .29])
+    ax = fig.add_axes((.32, .53, .57, .29))
     panel(ax, 'A', 'Pairs with lower scores for the AI actor')
     grid(ax, 'x')
     y = [2, 1, 0]
@@ -133,7 +133,7 @@ def actor_wording(bootstrap, neg, pos, zero, output):
     limits = {'DIM': .10, 'Logistic': 3.5, 'LDA': 1.8}
     ticks = {'DIM': [-.10, 0, .10], 'Logistic': [-3, 0, 3], 'LDA': [-1.5, 0, 1.5]}
     for x, key in zip([.08, .39, .70], KEYS):
-        ax = fig.add_axes([x, .155, .22, .13])
+        ax = fig.add_axes((x, .155, .22, .13))
         row = bootstrap.loc[f'{key}_mean_swap']
         c = COLORS[key]
         ax.set_title(NAMES[key], fontsize=10.8, color=c, fontweight='bold', pad=18)
@@ -167,8 +167,9 @@ def main():
     bootstrap = pd.read_csv(evaluation / 'bootstrap_results.csv', index_col=0)
     counts = [pd.read_csv(evaluation / f'{sign}_counts_results.csv', skiprows=[1, 2], index_col=0)
               for sign in ('negative', 'positive', 'zero')]
+    negative, positive, zero = counts
     generalisation(validation, bootstrap, output)
-    actor_wording(bootstrap, *counts, output)
+    actor_wording(bootstrap, negative, positive, zero, output)
 
 
 if __name__ == '__main__':
