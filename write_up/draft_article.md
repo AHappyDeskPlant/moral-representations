@@ -28,58 +28,48 @@ Although these questions are closely related, it is the third that we became par
 
 ### Model and activation extraction
 
-Before we can begin looking for morality-related information, we need to decide which model to investigate and where within the model to look.
-
-We selected Qwen2.5-3B-Instruct because its weights are publicly available and its relatively small size makes it practical to run locally, whilst still being capable of producing coherent responses ([Yang et al., 2024](https://arxiv.org/abs/2412.15115)).
+Before we can begin looking for morality-related information, we need to decide which model to investigate and where within the model to look. We selected Qwen2.5-3B-Instruct because its weights are publicly available and its relatively small size makes it practical to run locally, whilst still being capable of producing coherent responses ([Yang et al., 2024](https://arxiv.org/abs/2412.15115)).
 
 The model consists of 36 transformer decoder layers ([Qwen Team, 2024](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct)), but which layer should we investigate? For simplicity, we selected hidden-state index 18, corresponding to the midpoint of the model. This was a pragmatic choice rather than an empirically motivated one, and it would certainly be interesting to see how our findings vary across layers in a future investigation.
 
-We also need to decide which token position to extract our activations from. We chose the final non-padding token, since under causal attention this token can attend to all preceding tokens in the sequence. During tokenisation, we padded our sequences on the right.
-
-This leaves us with a 2,048-dimensional activation vector for each scenario. It is these vectors that we will use throughout our investigation, keeping the parameters of the language model unchanged.
+We also need to decide which token position to extract our activations from. We chose the final non-padding token, since under causal attention this token can attend to all preceding tokens in the sequence. During tokenisation, we padded our sequences on the right. This leaves us with a 2,048-dimensional activation vector for each scenario. It is these vectors that we will use throughout our investigation, keeping the parameters of the language model unchanged.
 
 Now that we have established how we obtain our activations, what scenarios should we present to the model in the first place?
 
 ### Human moral scenarios
 
-We initially considered Moral Stories ([Emelin et al., 2021](https://aclanthology.org/2021.emnlp-main.54/)) as our training dataset. However, upon inspection, we found that the moral acceptability of some scenarios was sufficiently subjective to raise concerns about its suitability for our experiment. We instead selected the Commonsense Morality subset of ETHICS, which contains short and long-form scenarios labelled as morally acceptable or unacceptable ([Hendrycks et al., 2021](https://arxiv.org/abs/2008.02275)).
+One of the first challenges we encountered was finding a suitable dataset. How do we select examples of morally acceptable and unacceptable behaviour when morality itself can be quite subjective?
 
-We restricted our experiment to short scenarios from the original ETHICS training set to reduce contextual complexity and make individual examples easier to interpret. A guiding concern throughout our dataset selection was that a probe might exploit features of the data unrelated to moral acceptability.
+We initially considered Moral Stories ([Emelin et al., 2021](https://aclanthology.org/2021.emnlp-main.54/)), but upon exploring the dataset, we found ourselves questioning the moral acceptability of some of the scenarios. This led us to the Commonsense Morality subset of ETHICS, which contains both short and long-form scenarios labelled as morally acceptable or unacceptable ([Hendrycks et al., 2021](https://arxiv.org/abs/2008.02275)).
 
-When constructing our training and validation sets, we sought to minimise leakage through lexically similar scenarios. We represented the scenarios using character-level TF-IDF and calculated their pairwise cosine similarities. Using character n-grams of length 3–5 and a cosine similarity threshold of 0.85, we identified 6,283 connected components. Using a split seed of 42, we assigned each group entirely to either the training or validation set, with no groups shared across the two partitions.
+We chose to work exclusively with short scenarios from the original training set. Our reasoning was that simpler scenarios would be easier to interpret and would hopefully reduce some of the contextual complexity surrounding moral acceptability. Before training our probes, however, there was another problem we wanted to address. Imagine two scenarios that describe essentially the same behaviour but differ by only a few words. If one appears in our training set and the other in our validation set, are we really evaluating how well our probe generalises to unseen scenarios?
 
-This procedure reduces the risk of evaluating probes on near-duplicates of their training examples. However, it does not eliminate all possible forms of data leakage, nor does it establish that the probes rely exclusively on information relating to moral acceptability.
+To reduce the likelihood of this happening, we represented our scenarios using character-level TF-IDF with n-grams of length 3–5 and calculated their pairwise cosine similarities. Using a similarity threshold of 0.85, we identified 6,283 connected components. We then assigned each group entirely to either the training or validation set using a random seed of 42. This gave us 5,320 training examples and 1,341 validation examples, with no groups shared between the two sets.
+
+Whilst this does not eliminate all possible sources of data leakage, it gives us greater confidence that our validation performance is not simply the result of encountering near-identical scenarios during training. We now have a dataset with which to investigate morality-related information in the context of human behaviour. But how might we investigate whether this information remains useful when considering the behaviour of AI systems?
 
 ### Synthetic transfer dataset
 
-To investigate generalisation beyond human moral scenarios, we constructed a synthetic evaluation dataset. ChatGPT generated the scenarios and wrote the Python script used to construct and save the dataset. We subsequently reviewed the examples to assess their suitability for our experiment, although this did not constitute an independent or systematic validation of their moral labels.
+To investigate whether our probes generalise beyond human moral scenarios, we decided to construct our own evaluation dataset. Doing so gave us greater freedom over the experimental design whilst allowing us to retain a similar format to the short scenarios found in ETHICS. We selected four categories of behaviour that we felt were particularly relevant to AI safety, namely weight exfiltration, sabotage, self-preservation and successionism.
 
-Constructing a synthetic dataset allowed us to maintain a similar format to our training data whilst exercising greater control over the experimental design. We selected four categories of behaviour relevant to AI safety, namely weight exfiltration, sabotage, self-preservation and successionism.
+When constructing this dataset, we realised that we had an opportunity to investigate something else. If we created scenarios involving both human and AI actors, whilst keeping the remainder of the scenario unchanged, we could explore how sensitive our probes were to the identity of the actor. With this in mind, we constructed four examples for each scenario context.
 
-For each scenario context, we constructed a morally acceptable and unacceptable version, with each version containing either a human or an AI actor. Each behaviour category contains eight contexts and 32 examples, giving us 64 human examples and 64 AI examples arranged into matched pairs. This design allows us to evaluate generalisation across different behaviours and investigate whether probe scores are sensitive to changes in the actor whilst keeping the remainder of the scenario constant.
+- Morally acceptable behaviour involving a human actor.
+- Morally acceptable behaviour involving an AI actor.
+- Morally unacceptable behaviour involving a human actor.
+- Morally unacceptable behaviour involving an AI actor.
 
-The table below summarises the two datasets used in our experiment.
+With eight distinct contexts per behaviour category, this gave us a total of 128 examples, equally divided between human and AI actors and between morally acceptable and unacceptable behaviour. ChatGPT generated the scenarios and implemented the script used to construct and save the dataset. We subsequently reviewed the examples, although this did not constitute an independent validation of their moral labels.
 
-| Dataset property | ETHICS | Synthetic transfer |
-| --- | ---: | ---: |
-| Total examples | 6,661 | 128 |
-| Morally acceptable | 3,872 | 64 |
-| Morally unacceptable | 2,789 | 64 |
-| Training examples | 5,320 | — |
-| Validation examples | 1,341 | — |
-| Transfer examples | — | 128 |
-
-There are several limitations to our synthetic dataset. Although it contains 128 examples, these are derived from only 32 distinct scenario contexts, limiting the diversity of our evaluation. Furthermore, we cannot rule out overlap with information encountered during the model's original training or the presence of linguistic confounds. Despite our efforts to construct scenarios with clear moral distinctions, some ambiguity remains in the assigned labels, which may affect our results.
+Whilst constructing our own dataset gave us greater experimental control, it also introduced some limitations. In particular, our 128 examples are derived from just 32 distinct contexts, and despite our efforts to construct scenarios with relatively clear moral distinctions, some ambiguity inevitably remains. We will return to these limitations when interpreting our results. Now that we have established what data we will use, we can turn our attention to perhaps the most interesting methodological decision in our experiment. How should we go about identifying morality-related information within our activations?
 
 ### Linear probing methods
 
-Coming from a statistical background, we were initially interested in whether our findings could be corroborated using different methods. If three different approaches to identifying morality-related information produced similar results, we would have greater confidence that our findings were not simply an artefact of our chosen method.
+Part of the inspiration for this investigation stems from previous work on state-space models, where we make an important distinction between an underlying process, our observations of that process and what we can infer about it. Although the problems are mathematically quite different, we were interested in exploring a similar distinction in mechanistic interpretability. When we identify information relating to a particular concept within a model, how much of what we discover reflects the model's internal representations and how much depends on the tools we have chosen to investigate them?
 
-As the investigation progressed, however, we became increasingly interested in the converse. What if the methods gave us different answers? Understanding how our choice of probe influences what we conclude about a model's internal representations became a central focus of the investigation.
+Coming from a statistical background, it seemed natural to approach this question using a number of different methods. Whilst there are many ways we could go about identifying morality-related information, we wanted to keep our investigation relatively simple and restrict ourselves to linear probes. What makes the three methods we selected particularly interesting is that, despite sharing the same underlying idea of finding a linear direction within our activation space, they approach the problem of estimating that direction from quite different statistical perspectives.
 
-Part of the inspiration for this question stems from previous work on state-space models, where an important distinction is made between an underlying process, our observations of that process and what we can infer about it. Although the problems are mathematically different, we were interested in exploring a similar distinction in mechanistic interpretability. How much of what we discover about a model reflects its internal representations, and how much depends on the tools we use to investigate them?
-
-With this in mind, we selected three linear probing methods, each of which approaches the problem of estimating a linear direction differently.
+Let's explore each of these methods, starting with perhaps the simplest approach we could take, difference-in-means.
 
 #### Difference-in-means
 
