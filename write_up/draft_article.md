@@ -1,18 +1,18 @@
 ## Introduction
 
-Despite considerable advances in the capabilities of large language models (LLMs), much remains unknown about their internal workings. In this article, we investigate how information relating to moral acceptability is represented within the activations of an LLM and whether our understanding of this information depends on the tools we use to investigate it.
+Despite the remarkable capabilities of large language models (LLMs), there is still much we do not understand about what goes on inside them. In this article, we explore a relatively simple question. Can we identify information relating to moral acceptability within the activations of a language model?
 
-Understanding whether and how LLMs internally represent morally relevant concepts is of interest from an AI safety perspective. Whilst understanding these representations does not necessarily tell us how a model will behave, it may provide a useful starting point for investigating the relationship between internal representations and behaviour ([Zou et al., 2023](https://arxiv.org/abs/2310.01405); [Belinkov, 2022](https://aclanthology.org/2022.cl-1.7/)).
+Understanding whether and how LLMs internally represent morally relevant concepts is an interesting question from an AI safety perspective. Whilst identifying such information does not necessarily tell us how a model will behave, it may give us a useful starting point for exploring the relationship between its internal representations and behaviour ([Zou et al., 2023](https://arxiv.org/abs/2310.01405); [Belinkov, 2022](https://aclanthology.org/2022.cl-1.7/)).
 
-This raises two important questions. If we identify morality-related information using human moral scenarios, does this information remain useful when evaluating AI-related behaviours? Furthermore, to what extent does our answer depend on the method used to identify this information?
+But this leads us to another question. Suppose we identify morality-related information using examples of human behaviour. How useful would this information be when we turn our attention to the behaviour of AI systems?
 
-AI safety researchers, like all researchers, should care about whether their findings are robust or an artefact of their experimental methodology. Comparing different linear probing methods can help us assess the extent to which our findings depend on the tools we use, whilst providing future researchers with a better understanding of their limitations ([Hewitt and Liang, 2019](https://aclanthology.org/D19-1275/)).
+Coming from a statistical background, we were initially interested in whether we could corroborate our findings using different methods. If several approaches gave us similar results, we might have greater confidence that what we were observing was not simply an artefact of our chosen methodology. As the investigation progressed, however, we became increasingly interested in the converse. What if the methods gave us quite different answers?
 
-To investigate these questions, we trained three linear probes namely, difference-in-means, L2-regularised logistic regression and shrinkage linear discriminant analysis (LDA), on activations extracted from Qwen2.5-3B-Instruct using short scenarios from the Commonsense Morality subset of ETHICS.
+To explore this, we trained three linear probes, difference-in-means, logistic regression and shrinkage linear discriminant analysis, on activations extracted from Qwen2.5-3B-Instruct using human moral scenarios from the ETHICS dataset. We then evaluated these probes on a synthetic dataset containing both human and AI actors, keeping the data and extracted activations identical across all three methods.
 
-We first evaluated the probes on held-out human moral scenarios before applying them, without further training, to a synthetic dataset covering several categories of AI-related behaviour. By keeping the training data, evaluation data and extracted activations identical across all three methods, we investigate the extent to which our results depend on the choice of linear probe.
+What we found was particularly interesting. The probe that performed best on our original dataset was not the one that performed best when we moved beyond it. Even our conclusions about the effect of changing the actor within a scenario depended on which probe we used.
 
-Our investigation is deliberately limited in scope, examining a single model, a single hidden-state layer and a synthetic transfer dataset constructed from 32 distinct scenario contexts. Our aim is not to draw general conclusions about morality in LLMs, but to explore the methodological sensitivity and generalisability of linear probes within this experimental setting.
+Whilst this is a relatively small investigation involving a single model, a single layer and a limited synthetic dataset, we hope it encourages the reader to think about a broader question. How much of what we discover about a model reflects its internal representations, and how much depends on the tools we use to investigate them?
 
 ## Research questions
 
@@ -22,15 +22,23 @@ Our investigation focuses on three research questions:
 2. **Generalisation.** To what extent do probes trained on human moral scenarios generalise to unseen scenarios involving AI-related behaviours?
 3. **Methodological sensitivity.** How sensitive are our findings to the choice of linear probing method?
 
+Although these questions are closely related, it is the third that we became particularly interested in as our investigation progressed. To understand why, let's first explore how we designed our experiment.
+
 ## Experimental methodology
 
 ### Model and activation extraction
 
-We selected Qwen2.5-3B-Instruct for this experiment because its weights are publicly available and its relatively small size makes it practical to run locally, whilst remaining capable of producing coherent responses ([Yang et al., 2024](https://arxiv.org/abs/2412.15115)).
+Before we can begin looking for morality-related information, we need to decide which model to investigate and where within the model to look.
 
-The model consists of 36 transformer decoder layers ([Qwen Team, 2024](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct)), from which we selected hidden-state index 18, corresponding to the midpoint of the model. This was a pragmatic choice rather than an empirically motivated one, and we did not investigate alternative layers.
+We selected Qwen2.5-3B-Instruct because its weights are publicly available and its relatively small size makes it practical to run locally, whilst still being capable of producing coherent responses ([Yang et al., 2024](https://arxiv.org/abs/2412.15115)).
 
-During tokenisation, sequences were padded on the right and activations were extracted from the final non-padding token. This position was chosen because, under causal attention, the token can attend to all preceding tokens in the input sequence. This procedure produces a 2,048-dimensional activation vector for each scenario, which we subsequently use to train and evaluate our linear probes. The parameters of the language model remain unchanged throughout the experiment.
+The model consists of 36 transformer decoder layers ([Qwen Team, 2024](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct)), but which layer should we investigate? For simplicity, we selected hidden-state index 18, corresponding to the midpoint of the model. This was a pragmatic choice rather than an empirically motivated one, and it would certainly be interesting to see how our findings vary across layers in a future investigation.
+
+We also need to decide which token position to extract our activations from. We chose the final non-padding token, since under causal attention this token can attend to all preceding tokens in the sequence. During tokenisation, we padded our sequences on the right.
+
+This leaves us with a 2,048-dimensional activation vector for each scenario. It is these vectors that we will use throughout our investigation, keeping the parameters of the language model unchanged.
+
+Now that we have established how we obtain our activations, what scenarios should we present to the model in the first place?
 
 ### Human moral scenarios
 
