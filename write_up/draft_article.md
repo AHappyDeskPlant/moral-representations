@@ -127,38 +127,30 @@ Now that we have established our three probes, how do we actually assess them? W
 
 AUROC can be interpreted as the probability that a randomly selected positive example receives a higher score than a randomly selected negative example, with tied scores receiving half credit. It therefore tells us how well a probe ranks observations without requiring us to specify a classification threshold. Balanced accuracy, on the other hand, measures the proportion of correctly classified observations within each class and averages these proportions, giving equal importance to both classes regardless of their relative sizes.
 
-Why use both? A probe might be quite good at ranking observations whilst performing poorly when asked to assign them to a particular class. By considering both metrics, we can investigate these two aspects of probe performance.
+Why use both? A probe might be quite good at ranking observations whilst performing poorly when asked to assign them to a particular class and so by considering both metrics, we can investigate these two aspects of probe performance.
 
-For each probe, we estimated its direction using the training data and selected a classification threshold using the validation data. We then fixed these thresholds before evaluating the probes on our synthetic transfer dataset. This was important because we wanted to investigate how well our probes generalised without adapting them to the new dataset. Selecting new thresholds would risk obscuring changes in the distribution of probe scores that are themselves of interest to our investigation.
+For each probe, we estimated its direction using the training data and selected a classification threshold using the validation data. We then fixed these thresholds before evaluating the probes on our synthetic transfer dataset. This was important because we wanted to investigate how well our probes generalised without adapting them to the new dataset, that is, selecting new thresholds would risk obscuring changes in the distribution of probe scores that are themselves of interest to our investigation.
 
 ## Results
 
 ### In-domain performance
 
-Now let's explore what our results do and do not tell us about moral representations. The table below summarises the performance of our three probes on both the ETHICS validation dataset and the pooled synthetic transfer dataset.
+Now let's explore what our results do and do not tell us about moral representations and whether we have discovered anything interesting. The table below summarises the performance of our three probes on both the ETHICS validation dataset and the pooled synthetic transfer dataset.
 
 | Evaluation metric | DiM | Logistic regression | Shrinkage LDA |
 | --- | ---: | ---: | ---: |
 | ETHICS AUROC | 0.742 | 0.868 | 0.887 |
-| ETHICS balanced accuracy | 0.672 | 0.794 | 0.807 |
+| ETHICS balanced accuracy | 0.672 | 0.794 | 0.801 |
 | Pooled transfer AUROC | 0.751 | 0.602 | 0.626 |
 | Pooled transfer balanced accuracy | 0.648 | 0.586 | 0.539 |
 
-Looking first at ETHICS, we can see a consistent improvement across the metrics as we move from DiM to logistic regression and then to shrinkage LDA. These results provide evidence that information relating to moral acceptability is linearly decodable from the model's activations.
+Looking first at ETHICS, we can see a consistent improvement across the metrics as we move from DiM to logistic regression and then to shrinkage LDA which support the idea that information relating to moral acceptability is linearly decodable from the model's activations. Whilst these results are encouraging, we should be careful not to overinterpret them, that is, our probes may be exploiting linguistic or contextual features associated with moral acceptability rather than recovering a moral representation itself. What is particularly interesting, however, is how much our results differ depending on the probe we use. Given that all three methods were trained and evaluated using exactly the same activations, how we attempt to identify morality-related information, as indicated by the results, is an equally important question as the actual numbers themselves.
 
-Whilst these results are encouraging, we should be careful not to overinterpret them. Our probes may be exploiting linguistic or contextual features associated with moral acceptability rather than recovering a moral representation itself.
-
-What is particularly interesting, however, is how much our results differ depending on the probe we use. Given that all three methods were trained and evaluated using exactly the same activations, how we attempt to identify morality-related information seems to be an important question in its own right.
-
-But does the ability to better distinguish between acceptable and unacceptable human scenarios translate into better performance when we move beyond our original dataset?
+But does the ability to better distinguish between acceptable and unacceptable human scenarios translate into better performance when we move beyond our original dataset? That is, how well do these results transfer and how do they differ across the three probes.
 
 ### Transfer performance
 
-Having established how well our probes perform on ETHICS, let's see what happens when we apply them to our synthetic dataset without any further training or adjustment of their classification thresholds.
-
-Two things stand out to us when looking at these results. The first is how considerably the performance of logistic regression and shrinkage LDA deteriorates when we move away from ETHICS. One possible explanation is that these probes have learned to exploit features specific to our original dataset that are less informative under distribution shift.
-
-The second, and perhaps more surprising, observation is how well DiM performs. Despite being the simplest of our three methods and performing considerably worse on ETHICS, its performance remains relatively stable across both datasets.
+Having established how well our probes perform on ETHICS, let's see what happens when we apply them to our synthetic dataset without any further training or adjustment of their classification thresholds and immediately, two things stand out to us when looking at these results. The first is how considerably the performance of logistic regression and shrinkage LDA deteriorates when we move away from ETHICS. A possible explanation of this is that these probes have learned to exploit features specific to our original dataset that are less informative under distribution shift suggesting that these two probes are sensitive to shift in distribution. The second, and perhaps more surprising, observation is how well DiM performs. Despite being the simplest of our three methods and performing considerably worse on ETHICS, its performance remains relatively stable across both datasets.
 
 What makes these results particularly interesting is that, had we selected our probe solely on its performance on the ETHICS validation set, we would have chosen shrinkage LDA. Yet it is DiM that achieves the highest AUROC and balanced accuracy on our transfer dataset.
 
