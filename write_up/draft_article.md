@@ -148,27 +148,21 @@ But does the ability to better distinguish between acceptable and unacceptable h
 
 ### Transfer performance
 
-Having established how well our probes perform on ETHICS, let's see what happens when we apply them to our synthetic dataset without any further training or adjustment of their classification thresholds and immediately, two things stand out. The first is how considerably the performance of logistic regression and shrinkage LDA deteriorates when we move away from ETHICS. A possible explanation of this is that these probes have learned to exploit features specific to our original dataset that are less informative under distribution shift e.g., when we apply these probes to a different set of data whose undelying distrubution is different to what we trained on, the probe struggles (this suggests a issue with generalisability with the probes which we don't deeply analyse here). The second, and perhaps more surprising, observation is how well DiM performs. Despite being the simplest of our three methods and performing considerably worse on ETHICS, its performance remains relatively stable across both datasets. This makes us wonder how much we should interpret the scores of a single probe.
+Having established how well our probes perform on ETHICS, let's see what happens when we apply them to our synthetic dataset without any further training or adjustment of their classification thresholds and immediately, two things stand out. The first is how considerably the performance of logistic regression and shrinkage LDA deteriorates when we move away from ETHICS. A possible explanation of this is that these probes have learned to exploit features specific to our original dataset that are less informative under distribution shift e.g., when we apply these probes to a different set of data whose undelying distrubution is different to what we trained on, the probe struggles. The second, and perhaps more surprising, observation is how well DiM performs. Despite being the simplest of our three methods and performing considerably worse on ETHICS, its performance remains relatively stable across both datasets. This makes us wonder how much we should interpret the scores of a single probe.
 
-What makes these results particularly interesting is that, had we selected our probe solely on its performance on the ETHICS validation set, we would have chosen shrinkage LDA. Yet it is DiM that achieves the highest AUROC and balanced accuracy on our transfer dataset.
+What makes these results particularly interesting is that, had we selected our probe solely on its performance on the ETHICS validation set, we would have chosen shrinkage LDA and yet it is DiM that achieves the highest AUROC and balanced accuracy on our transfer dataset.
 
 ![AUROC across evaluation settings and pairwise transfer AUROC differences for the three probes](../results/figures/figure_1_generalisation.png)
 
 *Figure 1. Conclusions about generalisation depend on the probe. Panel A compares AUROC on ETHICS validation and the pooled synthetic transfer dataset. Panel B shows pairwise differences in transfer AUROC with 95% percentile intervals from 2,000 category-stratified cluster bootstrap repetitions (seed 42). Whole scenario contexts are resampled within each behaviour category. For background on cluster resampling, see [Field and Welsh (2007)](https://doi.org/10.1111/j.1467-9868.2007.00593.x).*
 
-Within our experimental setting, better in-domain performance does not necessarily translate into better generalisation. This raises an important question for researchers investigating internal representations. How should we assess the usefulness of a probe when the information we want to recover may ultimately be of interest in a very different setting from the one in which we trained it?
-
-Our transfer dataset, however, contains both human and AI actors. Can we disentangle the effects of moving to a new dataset from those associated with changing the actor within a scenario?
+Within our experimental setting, better in-domain performance does not necessarily translate into better generalisation which raises an important question for researchers investigating internal representations, that is, how should we assess the usefulness of a probe when the information we want to recover may ultimately be of interest in a very different setting from the one in which we trained it? And in particular, our transfer dataset contains both human and AI actors and so another question to ask is, can we disentangle the effects of moving to a new dataset from those associated with changing the actor within a scenario?
 
 ### Matched actor comparison
 
-So far, we have considered the performance of our probes across two different datasets. However, our synthetic dataset also allows us to investigate something more specific. How do our probe scores change when we compare scenarios involving human and AI actors?
+So far, we have considered the performance of our probes across two different datasets and our synthetic dataset contains two actors, namely human and AI. As alluded too in the previous section we want to try and understand how our probe scores change across these actors.
 
-For each of our 64 matched pairs, we subtract the probe score of the human scenario from that of its AI counterpart. A negative difference therefore indicates that the probe assigns a lower score to the AI scenario.
-
-What stands out here is the predominance of negative differences across all three probes. DiM assigns a lower score to the AI scenario in 42 of the 64 pairs (65.6%), rising to 55 pairs (85.9%) for logistic regression and 62 pairs (96.9%) for shrinkage LDA. The remaining differences are positive in each case, with no ties.
-
-Given that higher probe scores are associated with moral unacceptability, these results are particularly interesting. We observe a tendency for the probes to assign lower scores to scenarios involving AI actors, even when the assigned moral label remains unchanged. Furthermore, this tendency is present in both morally acceptable and unacceptable scenarios.
+For each of our 64 matched pairs, we subtract the probe score of the human scenario from that of its AI counterpart where a negative difference indicates that the probe assigns a lower score to the AI scenario. What stands out here is the predominance of negative differences across all three probes. DiM assigns a lower score to the AI scenario in 42 of the 64 pairs (65.6%), rising to 55 pairs (85.9%) for logistic regression and 62 pairs (96.9%) for shrinkage LDA. The remaining differences are positive in each case, with no ties. Given that higher probe scores are associated with moral unacceptability, these results are particularly interesting because here we observe a tendency for the probes to assign lower scores to scenarios involving AI actors, even when the assigned moral label remains unchanged. Furthermore, this tendency is present in both morally acceptable and unacceptable scenarios.
 
 This raises an interesting question. Are our probes becoming less effective at distinguishing morally acceptable from unacceptable behaviour, or are we primarily observing a shift in the distribution of their scores associated with the actor?
 
@@ -234,13 +228,9 @@ Finally, we would like to move beyond decoding information from model activation
 
 ## Conclusion
 
-Throughout this investigation, we have seen that morality-related information is linearly decodable within our experimental setting, that better in-domain performance does not necessarily translate into better generalisation, and that strong predictive performance alone does not establish that we have recovered the concept of interest.
+Throughout this investigation, we have seen that morality-related information is linearly decodable within our experimental setting, that better in-domain performance does not necessarily translate into better generalisation, and that strong predictive performance alone does not establish that we have recovered the concept of interest. However, if there is one finding we would particularly like the reader to take away from this article, it is how differently we might have interpreted our results had we chosen only one probing method. As researchers, we are naturally interested in the phenomena we investigate, but we should also be curious about the tools through which we investigate them. 
 
-However, if there is one finding we would particularly like the reader to take away from this article, it is how differently we might have interpreted our results had we chosen only one probing method.
-
-As researchers, we are naturally interested in the phenomena we investigate, but we should also be curious about the tools through which we investigate them. Understanding the limitations and influence of these tools is itself a worthwhile scientific endeavour.
-
-We hope that, having read this article, you have a newfound appreciation for this distinction.
+Understanding the limitations and influence of these tools is itself a worthwhile scientific endeavour and we hope that, having read this article, you have a newfound appreciation for this distinction.
 
 ## References
 
