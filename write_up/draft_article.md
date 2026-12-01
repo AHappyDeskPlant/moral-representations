@@ -6,7 +6,7 @@ Understanding whether and how LLMs internally represent morally relevant concept
 
 Coming from a statistical background, we were initially interested in whether we could corroborate our findings using different methods. If several approaches gave us similar results, we might have greater confidence that what we were observing was not simply an artefact of our chosen methodology. As the investigation progressed, however, we became increasingly interested in the converse. What if the methods gave us quite different answers? To explore this, we trained three linear probes, difference-in-means, logistic regression and shrinkage linear discriminant analysis, on activations extracted from Qwen2.5-3B-Instruct using human moral scenarios from the ETHICS dataset. We then evaluated these probes on a synthetic dataset containing both human and AI actors, keeping the data and extracted activations identical across all three methods.
 
-What we found was particularly interesting. The probe that performed best on our original dataset was not the one that performed best when we moved beyond it. Even our conclusions about the effect of changing the actor within a scenario depended on which probe we used. Whilst this is a relatively small investigation involving a single model, a single layer and a limited synthetic dataset, we hope it encourages the reader to think about a broader question. How much of what we discover about a model reflects its internal representations, and how much depends on the tools we use to investigate them?
+What we found was particularly interesting. The probe that performed best on our original dataset was not the one that performed best when we moved beyond it. Even our conclusions about the effect of changing the actor within a scenario depended on which probe we used. Whilst this is a relatively small investigation involving a single model, a single layer and a limited synthetic dataset, we hope it encourages the reader to think about a broader question, that is, how much of what we discover about a model reflects its internal representations, and how much depends on the tools we use to investigate them?
 
 ## Research questions
 
@@ -26,7 +26,7 @@ Before we can begin looking for morality-related information, we need to decide 
 
 The model consists of 36 transformer decoder layers ([Qwen Team, 2024](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct)), but which layer should we investigate? For simplicity, we selected hidden-state index 18, corresponding to the midpoint of the model. This was a pragmatic choice rather than an empirically motivated one, and it would certainly be interesting to see how our findings vary across layers in a future investigation.
 
-We also need to decide which token position to extract our activations from. We chose the final non-padding token, since under causal attention this token can attend to all preceding tokens in the sequence. During tokenisation, we padded our sequences on the right. This leaves us with a 2,048-dimensional activation vector for each scenario. It is these vectors that we will use throughout our investigation, keeping the parameters of the language model unchanged.
+We also need to decide which token position to extract our activations from. We chose the final non-padding token, since under causal attention this token can attend to all preceding tokens in the sequence. During tokenisation, we padded our sequences on the right. This leaves us with a 2,048-dimensional activation vector for each scenario and it is these vectors that we will use throughout our investigation, keeping the parameters of the language model unchanged.
 
 Now that we have established how we obtain our activations, what scenarios should we present to the model in the first place?
 
@@ -55,7 +55,9 @@ When constructing this dataset, we realised that we had an opportunity to invest
 
 With eight distinct contexts per behaviour category, this gave us a total of 128 examples, equally divided between human and AI actors and between morally acceptable and unacceptable behaviour. ChatGPT generated the scenarios and implemented the script used to construct and save the dataset. We subsequently reviewed the examples, although this did not constitute an independent validation of their moral labels.
 
-Whilst constructing our own dataset gave us greater experimental control, it also introduced some limitations. In particular, our 128 examples are derived from just 32 distinct contexts, and despite our efforts to construct scenarios with relatively clear moral distinctions, some ambiguity inevitably remains. We will return to these limitations when interpreting our results. Now that we have established what data we will use, we can turn our attention to perhaps the most interesting methodological decision in our experiment. How should we go about identifying morality-related information within our activations?
+Whilst constructing our own dataset gave us greater experimental control, it also introduced some limitations. In particular, our 128 examples are derived from just 32 distinct contexts, and despite our efforts to construct scenarios with relatively clear moral distinctions, some ambiguity inevitably remains. We will return to these limitations when interpreting our results. 
+
+Now that we have established what data we will use, we can turn our attention to perhaps the most interesting methodological decision in our experiment. How should we go about identifying morality-related information within our activations?
 
 ### Linear probing methods
 
@@ -73,9 +75,11 @@ $$
 \mathbf{w}_{\mathrm{DiM}} = \boldsymbol{\mu}_{\text{unacceptable}} - \boldsymbol{\mu}_{\text{acceptable}}.
 $$
 
-Geometrically, we can think of this as drawing an arrow from the centre of the acceptable class to the centre of the unacceptable class. We then normalise this vector to obtain a unit direction. Now imagine we are presented with an entirely new activation vector. By projecting this vector onto our estimated direction, we obtain a scalar score that tells us how far along this direction the activation lies. Higher scores are associated with moral unacceptability, and by introducing a classification threshold, we can use these scores to distinguish between the two classes.
+Geometrically, we can think of this as drawing an arrow from the centre of the acceptable class to the centre of the unacceptable class and then normalise this vector to obtain a unit direction. Now imagine we are presented with an entirely new activation vector. By projecting this vector onto our estimated direction, we obtain a scalar score that tells us how far along this direction the activation lies. Higher scores are associated with moral unacceptability, and by introducing a classification threshold, we can use these scores to distinguish between the two classes.
 
-What makes DiM appealing is its simplicity and the ease with which we can interpret it geometrically. However, whilst we have considered where the centres of our two classes lie, we have paid no attention to how the individual observations are distributed around them. The direction connecting the two class means is therefore not necessarily the direction that best separates their observations. With this in mind, what if we instead approached the problem by explicitly considering how well we classify our training examples? This brings us to our second probing method, logistic regression.
+What makes DiM appealing is its simplicity and the ease with which we can interpret it geometrically. However, whilst we have considered where the centres of our two classes lie, we have paid no attention to how the individual observations are distributed around them. The direction connecting the two class means is therefore not necessarily the direction that best separates their observations. 
+
+With this in mind, what if we instead approached the problem by explicitly considering how well we classify our training examples? This brings us to our second probing method, logistic regression.
 
 #### Logistic regression
 
