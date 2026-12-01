@@ -170,23 +170,19 @@ This raises an interesting question. Are our probes becoming less effective at d
 
 *Figure 2. Sensitivity to actor wording depends on the probe. Panel A shows the number of matched pairs in which the AI scenario receives a lower score than its human counterpart. Panel B shows the mean AI-minus-human score change and 95% percentile intervals from the same category-stratified cluster bootstrap. Score axes differ across probes, so the raw magnitudes should not be compared directly.*
 
-[Extend the results table with actor-specific AUROC and balanced accuracy, and add a figure showing uncertainty estimates following further analysis.]
+[EXTEND THE RESULTS TABLE WITH ACTOR-SPECIFIC AUROC AND BALANCED ACCURACY]
 
 ## Discussion
 
 ### Methodological sensitivity
 
-Looking back at our results, we can see how the choice of probe can influence the conclusions we draw from an experiment. This brings us back to our earlier discussion of state-space models and the distinction between an underlying phenomenon and what we can infer about it through our observations.
+Looking back at our results, we can see how the choice of probe can influence the conclusions we draw from an experiment and consider how differently this article might have been written had we only investigated one of our three probes. Using shrinkage LDA alone, we might have concluded that morality-related information was readily decodable but transferred poorly beyond our original dataset. Had we instead chosen DiM, we might have arrived at a rather different conclusion about generalisation. What is interesting is that neither the underlying model nor the data would have changed, only our choice of probe.
 
-Consider how differently this article might have been written had we only investigated one of our three probes. Using shrinkage LDA alone, we might have concluded that morality-related information was readily decodable but transferred poorly beyond our original dataset. Had we instead chosen DiM, we might have arrived at a rather different conclusion about generalisation. What is interesting is that neither the underlying model nor the data would have changed, only our choice of probe.
-
-We would therefore encourage researchers to consider how sensitive their findings are to the methods they use, particularly when drawing conclusions about internal representations. Comparing a suite of probes offers one way of investigating this. Whilst agreement between methods may increase our confidence in a finding, disagreement can be equally informative, revealing limitations that might otherwise have gone unnoticed.
+We would therefore encourage researchers to consider how sensitive their findings are to the methods they use, particularly when drawing conclusions about internal representations. Comparing a suite of probes offers one way of investigating this although it is not completely mitigated. Whilst agreement between methods may increase our confidence in a finding, disagreement can be equally informative, revealing limitations that might otherwise have gone unnoticed and, hopefully, lead to more rebust findings.
 
 ### Generalisation and implications for AI safety
 
-Another question our results raise is whether training probes exclusively on human moral scenarios is sufficient when our ultimate interest lies in understanding AI-related behaviours.
-
-Imagine we had trained a probe on human moral scenarios and achieved an AUROC of nearly 0.9 on our validation dataset. We might reasonably feel encouraged by this result, but how much confidence should it give us when investigating behaviours exhibited by AI systems?
+Another question our results raise is whether training probes exclusively on human moral scenarios is sufficient when our ultimate interest lies in understanding AI-related behaviours. Imagine we had trained a probe on human moral scenarios and achieved an AUROC of nearly 0.9 on our validation dataset. We might reasonably feel encouraged by this result, but how much confidence should it give us when investigating behaviours exhibited by AI systems?
 
 As our experiment illustrates, strong performance on human moral scenarios does not necessarily translate into strong performance beyond the original dataset. This is particularly relevant from an AI safety perspective, where we may be interested in behaviours that differ considerably from those encountered during probe training ([Goldowsky-Dill et al., 2025](https://proceedings.mlr.press/v267/goldowsky-dill25a.html)).
 
@@ -194,13 +190,11 @@ We would therefore encourage researchers to consider not only the diversity of t
 
 ### Interpreting internal representations
 
-A final point worth considering is what our probes might actually be identifying. Suppose that the morally unacceptable scenarios within our training data disproportionately contain words associated with violence, deception or harm. Our probes might learn to exploit information associated with these concepts rather than moral acceptability itself.
-
-From our perspective, we might observe a high AUROC and balanced accuracy and conclude that we have successfully identified a moral representation, when in fact our probes are exploiting information that happens to correlate with our labels ([Hewitt and Liang, 2019](https://aclanthology.org/D19-1275/); [Belinkov, 2022](https://aclanthology.org/2022.cl-1.7/)).
+A final point worth considering is what our probes might actually be identifying. Suppose that the morally unacceptable scenarios within our training data disproportionately contain words associated with violence, deception or harm. Our probes might learn to exploit information associated with these concepts rather than moral acceptability itself. From our perspective, we might observe a high AUROC and balanced accuracy and conclude that we have successfully identified a moral representation, when in fact our probes are exploiting information that happens to correlate with our labels ([Hewitt and Liang, 2019](https://aclanthology.org/D19-1275/); [Belinkov, 2022](https://aclanthology.org/2022.cl-1.7/)).
 
 How might we investigate this? One approach would be to systematically vary the language used to describe a scenario whilst preserving its moral acceptability, or change its moral acceptability whilst retaining much of its original wording. Examining how our probes respond to these changes could help us better understand what information they are exploiting.
 
-We believe that identifying and investigating potential confounds should be an important part of research into internal representations. Even when we cannot rule out alternative explanations, being transparent about them allows readers to better understand the strength and limitations of our conclusions.
+We believe that identifying and investigating potential confounds should be an important part of research into internal representations because even when we cannot rule out alternative explanations, being transparent about them allows readers to better understand the strength and limitations of our conclusions.
 
 ## Limitations
 
@@ -208,13 +202,11 @@ Whilst our results raise some interesting questions, there are several limitatio
 
 Firstly, we have considered only a single model, Qwen2.5-3B-Instruct, and extracted activations from a single hidden-state layer. Our choice of layer was pragmatic rather than empirically motivated, and we do not know whether similar findings would emerge from other layers or models.
 
-Secondly, whilst we have made efforts to reduce data leakage between our training and validation sets, we cannot guarantee that all forms of leakage have been eliminated. Nor can we rule out the possibility that our probes exploit linguistic or contextual features unrelated to moral acceptability.
-
-Our synthetic dataset presents further limitations. The scenarios were generated by ChatGPT and manually reviewed, rather than independently validated. Consequently, our results may be sensitive to both the construction of the scenarios and their assigned moral labels.
+Secondly, whilst we have made efforts to reduce data leakage between our training and validation sets, we cannot guarantee that all forms of leakage have been eliminated nor can we rule out the possibility that our probes exploit linguistic or contextual features unrelated to moral acceptability. Our synthetic dataset presents further limitations. The scenarios were generated by ChatGPT and manually reviewed, rather than independently validated and consequently, our results may be sensitive to both the construction of the scenarios and their assigned moral labels.
 
 Finally, although our synthetic dataset contains 128 observations, these are derived from just 32 distinct contexts. This limits the diversity of our evaluation and introduces dependencies between observations. We therefore need to consider how much uncertainty surrounds our performance estimates and the differences we observe between probes.
 
-[Revisit statistical uncertainty following the context-level Bayesian bootstrap analysis.]
+[CHECK THE STATS RESULTS FROM BOOTSTRAPPING]
 
 ## Future research
 
