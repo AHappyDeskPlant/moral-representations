@@ -154,11 +154,13 @@ But does the ability to better distinguish between acceptable and unacceptable h
 
 Having established how well our probes perform on ETHICS, let's see what happens when we apply them to our synthetic dataset without any further training or adjustment of their classification thresholds and immediately, two things stand out. The first is how considerably the performance of logistic regression and shrinkage LDA deteriorates when we move away from ETHICS. A possible explanation of this is that these probes have learned to exploit features specific to our original dataset that are less informative under distribution shift e.g., when we apply these probes to a different set of data whose undelying distrubution is different to what we trained on, the probe struggles. The second, and perhaps more surprising, observation is how well DiM performs. Despite being the simplest of our three methods and performing considerably worse on ETHICS, its performance remains relatively stable across both datasets. This makes us wonder how much we should interpret the scores of a single probe.
 
-What makes these results particularly interesting is that, had we selected our probe solely on its performance on the ETHICS validation set, we would have chosen shrinkage LDA and yet it is DiM that achieves the highest AUROC and balanced accuracy on our transfer dataset.
+What makes these results particularly interesting is that, had we selected our probe solely on its performance on the ETHICS validation set, we would have chosen shrinkage LDA and yet it is DiM that achieves the highest AUROC and balanced accuracy on our transfer dataset. 
 
 ![AUROC across evaluation settings and pairwise transfer AUROC differences for the three probes](../results/figures/figure_1_generalisation.png)
 
 *Figure 1. Conclusions about generalisation depend on the probe. Panel A compares AUROC on ETHICS validation and the pooled synthetic transfer dataset. Panel B shows pairwise differences in transfer AUROC with 95% percentile intervals from 2,000 category-stratified cluster bootstrap repetitions (seed 42). Whole scenario contexts are resampled within each behaviour category. For background on cluster resampling, see [Field and Welsh (2007)](https://doi.org/10.1111/j.1467-9868.2007.00593.x).*
+
+The bootstrap intervals provide further support for this difference, with DiM outperforming both logistic regression and shrinkage LDA, although the difference between the latter two remains less clear.
 
 Within our experimental setting, better in-domain performance does not necessarily translate into better generalisation which raises an important question for researchers investigating internal representations, that is, how should we assess the usefulness of a probe when the information we want to recover may ultimately be of interest in a very different setting from the one in which we trained it? And in particular, our transfer dataset contains both human and AI actors and so another question to ask is, can we disentangle the effects of moving to a new dataset from those associated with changing the actor within a scenario?
 
@@ -166,15 +168,13 @@ Within our experimental setting, better in-domain performance does not necessari
 
 So far, we have considered the performance of our probes across two different datasets and our synthetic dataset contains two actors, namely human and AI. As alluded too in the previous section we want to try and understand how our probe scores change across these actors.
 
-For each of our 64 matched pairs, we subtract the probe score of the human scenario from that of its AI counterpart where a negative difference indicates that the probe assigns a lower score to the AI scenario. What stands out here is the predominance of negative differences across all three probes. DiM assigns a lower score to the AI scenario in 42 of the 64 pairs (65.6%), rising to 55 pairs (85.9%) for logistic regression and 62 pairs (96.9%) for shrinkage LDA. The remaining differences are positive in each case, with no ties. Given that higher probe scores are associated with moral unacceptability, these results are particularly interesting because here we observe a tendency for the probes to assign lower scores to scenarios involving AI actors, even when the assigned moral label remains unchanged. Furthermore, this tendency is present in both morally acceptable and unacceptable scenarios.
-
-This raises an interesting question. Are our probes becoming less effective at distinguishing morally acceptable from unacceptable behaviour, or are we primarily observing a shift in the distribution of their scores associated with the actor?
+For each of our 64 matched pairs, we subtract the probe score of the human scenario from that of its AI counterpart where a negative difference indicates that the probe assigns a lower score to the AI scenario. What stands out here is the predominance of negative differences across all three probes. DiM assigns a lower score to the AI scenario in 42 of the 64 pairs (65.6%), rising to 55 pairs (85.9%) for logistic regression and 62 pairs (96.9%) for shrinkage LDA. The remaining differences are positive in each case, with no ties. Given that higher probe scores are associated with moral unacceptability, these results are particularly interesting because here we observe a tendency for the probes to assign lower scores to scenarios involving AI actors, even when the assigned moral label remains unchanged. Furthermore, this tendency is present in both morally acceptable and unacceptable scenarios. The bootstrap intervals reinforce this pattern for logistic regression and shrinkage LDA, whose mean score differences remain below zero, whereas the interval for DiM crosses zero, making its observed shift less conclusive.
 
 ![Matched actor-swap counts and mean score changes with probe-specific bootstrap intervals](../results/figures/figure_2_actor_wording.png)
 
-*Figure 2. Sensitivity to actor wording depends on the probe. Panel A shows the number of matched pairs in which the AI scenario receives a lower score than its human counterpart. Panel B shows the mean AI-minus-human score change and 95% percentile intervals from the same category-stratified cluster bootstrap. Score axes differ across probes, so the raw magnitudes should not be compared directly.*
+*Figure 2. Sensitivity to actor wording depends on the probe. Panel A shows the number of matched pairs in which the AI scenario receives a lower score than its human counterpart. Panel B shows the mean AI-minus-human score change and 95% percentile intervals from the same category-stratified cluster bootstrap. **Score axes differ across probes**, so the raw magnitudes should not be compared directly.
 
-[EXTEND THE RESULTS TABLE WITH ACTOR-SPECIFIC AUROC AND BALANCED ACCURACY]
+The bootstrap intervals reinforce this pattern for logistic regression and shrinkage LDA, whose mean score differences remain below zero, whereas the interval for DiM crosses zero, making its observed shift less conclusive. This raises an interesting question. Are our probes becoming less effective at distinguishing morally acceptable from unacceptable behaviour, or are we primarily observing a shift in the distribution of their scores associated with the actor?
 
 ## Discussion
 
@@ -208,9 +208,7 @@ Firstly, we have considered only a single model, Qwen2.5-3B-Instruct, and extrac
 
 Secondly, whilst we have made efforts to reduce data leakage between our training and validation sets, we cannot guarantee that all forms of leakage have been eliminated nor can we rule out the possibility that our probes exploit linguistic or contextual features unrelated to moral acceptability. Our synthetic dataset presents further limitations. The scenarios were generated by ChatGPT and manually reviewed, rather than independently validated and consequently, our results may be sensitive to both the construction of the scenarios and their assigned moral labels.
 
-Finally, although our synthetic dataset contains 128 observations, these are derived from just 32 distinct contexts. This limits the diversity of our evaluation and introduces dependencies between observations. We therefore need to consider how much uncertainty surrounds our performance estimates and the differences we observe between probes.
-
-[CHECK THE STATS RESULTS FROM BOOTSTRAPPING]
+Finally, although our synthetic dataset contains 128 observations, these are derived from just 32 distinct contexts which limits the diversity of our evaluation and introduces dependencies between observations. We therefore need to consider how much uncertainty surrounds our performance estimates and the differences we observe between probes.
 
 ## Future research
 
