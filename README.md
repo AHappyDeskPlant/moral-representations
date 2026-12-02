@@ -4,7 +4,7 @@ Research conducted as part of the Mercial Technical AI Safety Fellowship, Novemb
 
 We investigate whether moral acceptability is linearly decodable from language model activations and how well different probing methods generalise beyond their training dataset. We train three linear probes on human moral scenarios from [ETHICS](https://huggingface.co/datasets/hendrycks/ethics) and evaluate them on held-out ETHICS scenarios and 128 synthetic human and AI scenarios.
 
-**[Read the research article](write_up/draft_article.md)** for the methodology, findings and limitations.
+**[Read the research article](write_up/article_v1.md)** for the methodology, findings and limitations.
 
 ## Main results
 
@@ -20,8 +20,8 @@ Better in-domain performance did not translate into better transfer performance.
 
 | I want to… | Location |
 | --- | --- |
-| Read the research | [Article](write_up/draft_article.md) |
-| View the datasets | [ETHICS splits](data/splits/) · [Synthetic dataset](data/ai_evaluation/v1/) · [Review guide](docs/AI_EVALUATION_REVIEW_GUIDE.md) |
+| Read the research | [Article](write_up/article_v1.md) |
+| View the datasets | [ETHICS splits](data/splits/) · [Synthetic dataset](data/ai_evaluation/v1/) |
 | View the results | [ETHICS metrics](results/probes/ethics_short_layer18/c_1/validation_metrics.json) · [Transfer scores](results/evaluation/ai_transfer_scores.csv) · [Statistical analyses](results/evaluation/) · [Figures](results/figures/) |
 | Inspect the implementation | [Scripts](scripts/) · [Core functions](src/moral_representations/) |
 | Explore the research process | [Notebooks](notebooks/) · [Research log](notes/research_log.md) |
