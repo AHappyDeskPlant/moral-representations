@@ -229,9 +229,9 @@ Understanding the limitations and influence of these tools is itself a worthwhil
 
 ## Some links
 
-- Dr Allen Hart: LinkedIn [Link](https://www.linkedin.com/in/allen-hart-b5149a143/)
-- Angela Yang: GitHub [Link](https://github.com/ayangelah), LinkedIn [Link](https://www.linkedin.com/in/ayangelah/)
-- Suhas Shankar: GitHub [Link](https://github.com/agent-q1)
+- Dr Allen Hart: [LinkedIn](https://www.linkedin.com/in/allen-hart-b5149a143/)
+- Angela Yang: [GitHub](https://github.com/ayangelah), [LinkedIn](https://www.linkedin.com/in/ayangelah/)
+- Suhas Shankar: [GitHub](https://github.com/agent-q1)
 
 ## References
 
