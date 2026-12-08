@@ -1,10 +1,11 @@
 ## Introduction
+*Thanks to Mercial, whose support made this project possible; to Dr Allen Hart for the freedom to take it in whatever direction interested us; to Angela Yang, Suhas Shankar and Ishani Bakshi for their feedback; and to Laurynas Kovalskis for proofreading and editorial comments.*
 
 Despite the remarkable capabilities of large language models (LLMs), there is still much we do not understand about what goes on inside them. In this article, we explore a relatively simple question. Can we identify information relating to moral acceptability within the activations of a language model?
 
 Understanding whether and how LLMs internally represent morally relevant concepts is an interesting question from an AI safety perspective. Whilst identifying such information does not necessarily tell us how a model will behave, it may give us a useful starting point for exploring the relationship between its internal representations and behaviour ([Zou et al., 2023](https://arxiv.org/abs/2310.01405); [Belinkov, 2022](https://aclanthology.org/2022.cl-1.7/)). But this leads us to another question. Suppose we identify morality-related information using examples of human behaviour. How useful would this information be when we turn our attention to the behaviour of AI systems?
 
-Coming from a statistical background, we were initially interested in whether we could corroborate our findings using different methods. If several approaches gave us similar results, we might have greater confidence that what we were observing was not simply an artefact of our chosen methodology. As the investigation progressed, however, we became increasingly interested in the converse. What if the methods gave us quite different answers? To explore this, we trained three linear probes, difference-in-means, logistic regression and shrinkage linear discriminant analysis, on activations extracted from Qwen2.5-3B-Instruct using human moral scenarios from the ETHICS dataset. We then evaluated these probes on a synthetic dataset containing both human and AI actors, keeping the data and extracted activations identical across all three methods.
+We were initially interested in whether we could corroborate our findings using different methods, that is, if several approaches gave us similar results, we might have greater confidence that what we were observing was not simply an artefact of our chosen methodology. As the investigation progressed, however, we became increasingly interested in the converse. What if the methods gave us quite different answers? To explore this, we trained three linear probes, difference-in-means, logistic regression and shrinkage linear discriminant analysis, on activations extracted from Qwen2.5-3B-Instruct using human moral scenarios from the ETHICS dataset. We then evaluated these probes on a synthetic dataset containing both human and AI actors, keeping the data and extracted activations identical across all three methods.
 
 What we found was particularly interesting. The probe that performed best on our original dataset was not the one that performed best when we moved beyond it. Even our conclusions about the effect of changing the actor within a scenario depended on which probe we used. Whilst this is a relatively small investigation involving a single model, a single layer and a limited synthetic dataset, we hope it encourages the reader to think about a broader question, that is, how much of what we discover about a model reflects its internal representations, and how much depends on the tools we use to investigate them?
 
@@ -63,7 +64,7 @@ Now that we have established what data we will use, we can turn our attention to
 
 Part of the inspiration for this investigation stems from previous work on state-space models, where we make an important distinction between an underlying process, our observations of that process and what we can infer about it. Although the problems are mathematically quite different, we were interested in exploring a similar distinction in mechanistic interpretability. When we identify information relating to a particular concept within a model, how much of what we discover reflects the model's internal representations and how much depends on the tools we have chosen to investigate them?
 
-Coming from a statistical background, it seemed natural to approach this question using a number of different methods. Whilst there are many ways we could go about identifying morality-related information, we wanted to keep our investigation relatively simple and restrict ourselves to linear probes. What makes the three methods we selected particularly interesting is that, despite sharing the same underlying idea of finding a linear direction within our activation space, they approach the problem of estimating that direction from quite different statistical perspectives.
+Whilst there are many ways we could go about identifying morality-related information, we wanted to keep our investigation relatively simple and restrict ourselves to linear probes. What makes the three methods we selected particularly interesting is that, despite sharing the same underlying idea of finding a linear direction within our activation space, they approach the problem of estimating that direction from quite different statistical perspectives.
 
 Let's explore each of these methods, starting with perhaps the simplest approach we could take, difference-in-means.
 
@@ -225,6 +226,12 @@ Finally, we would like to move beyond decoding information from model activation
 Throughout this investigation, we have seen that morality-related information is linearly decodable within our experimental setting, that better in-domain performance does not necessarily translate into better generalisation, and that strong predictive performance alone does not establish that we have recovered the concept of interest. However, if there is one finding we would particularly like the reader to take away from this article, it is how differently we might have interpreted our results had we chosen only one probing method. As researchers, we are naturally interested in the phenomena we investigate, but we should also be curious about the tools through which we investigate them. 
 
 Understanding the limitations and influence of these tools is itself a worthwhile scientific endeavour and we hope that, having read this article, you have a newfound appreciation for this distinction.
+
+## Some links
+
+- Dr Allen Hart: LinkedIn [Link](https://www.linkedin.com/in/allen-hart-b5149a143/)
+- Angela Yang: GitHub [Link](https://github.com/ayangelah), LinkedIn [Link](https://www.linkedin.com/in/ayangelah/)
+- Suhas Shankar: GitHub [Link](https://github.com/agent-q1)
 
 ## References
 
